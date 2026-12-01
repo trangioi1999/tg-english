@@ -23,6 +23,9 @@ export function dayProgress(day, planEntry) {
   return { done: tasksDone(day, planEntry) + (recallOk ? 1 : 0), total: day.tasks.length + (recall ? 1 : 0), recall, recallOk };
 }
 
+/** A past study day that was not completed: it can still be made up ("học bù") from the plan. */
+export const canMakeUp = (day, checkins, today) => !!day && isWorkDay(day) && day.date < today && !checkins[day.date];
+
 export function canComplete({ day, planEntry, cardsToday }) {
   if (isWorkDay(day)) {
     const p = dayProgress(day, planEntry);

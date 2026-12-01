@@ -10,7 +10,7 @@ import { dayOf, KIND, shortTest } from '../../lib/plan.js';
 import { dayStatus, dayProgress } from '../../lib/progress.js';
 import { recallFor, recallPassed } from '../../lib/recall.js';
 import { enVi } from '../../lib/vocab.js';
-import { todayISO, dmy, weekdayName, timeHM } from '../../lib/dates.js';
+import { todayISO, dmy, weekdayName, timeHM, dm } from '../../lib/dates.js';
 import './coach.css';
 
 /** Score of the check on the previous study day's cards, and the words the learner got wrong. */
@@ -58,7 +58,7 @@ export default function DayDetail() {
         <div className="tx">
           <span className="when">{weekdayName(date)}, {dmy(date)}</span>
           <h1 style={{ fontSize: 24 }}>{day ? (day.kind === 'test' ? 'Làm đề ' + shortTest(day.test) : day.title) : 'Ôn từ vựng'}</h1>
-          <span className={'st ' + s}>{s === 'done' ? `Hoàn thành lúc ${timeHM(c.at)}` : STATUS[s]}{day && day.kind !== 'off' ? `. ${KIND[day.kind]}` : ''}</span>
+          <span className={'st ' + s}>{s === 'done' ? (c.late ? `Học bù ngày ${dm(c.late)} lúc ${timeHM(c.at)}` : `Hoàn thành lúc ${timeHM(c.at)}`) : STATUS[s]}{day && day.kind !== 'off' ? `. ${KIND[day.kind]}` : ''}</span>
         </div>
       </div>
       {c && c.note && <blockquote className="sheet sheet-pad quote"><b>Người học ghi chú</b><span>{c.note}</span></blockquote>}

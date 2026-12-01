@@ -59,3 +59,9 @@
 .bm { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font: 600 15px var(--display); text-decoration: none; cursor: grab; }
 .bm:hover { color: var(--on-ink); }
 @media (hover: none) { .bm-desktop { display: none; } }
+
+/* Học bù: a missed study day can still be completed from the plan. */
+.makeup { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: 12px; }
+.makeup .sub { font-size: 13px; }
+.makeup .btn { align-self: flex-start; }
+.makeup.done { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; border-style: solid; font-size: 14px; }

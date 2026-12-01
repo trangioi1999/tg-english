@@ -79,3 +79,8 @@
 .theme-seg button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--soft); font: 500 14px var(--body); }
 .theme-seg button[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
 .theme-seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Missed days of the past week that can be made up from the plan. */
+.makeup-note { display: flex; flex-direction: column; gap: 6px; border-left: 3px solid var(--guide); margin-bottom: 20px; }
+.makeup-note .sub { font-size: 13px; }
+.makeup-note .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
