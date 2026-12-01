@@ -61,6 +61,23 @@ describe('check-ins', () => {
     store.undoCheckin('2026-11-23');
     expect(store.getCheckins()['2026-11-23']).toBeUndefined();
   });
+  it('marks a past day completed later as made up, and refuses a future day', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 25, 9, 0));
+    try {
+      [0, 1, 2].forEach(i => store.setPlanTask('2026-11-23', i, true));
+      expect(store.completeDay('2026-11-23', {}).late).toBe('2026-11-25');
+      expect(() => store.completeDay('2026-11-26', {})).toThrow('Chưa tới ngày này');
+    } finally { vi.useRealTimers(); }
+  });
+  it('does not mark a day completed on its own date as made up', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 10, 23, 21, 0));
+    try {
+      [0, 1, 2].forEach(i => store.setPlanTask('2026-11-23', i, true));
+      expect(store.completeDay('2026-11-23', {}).late).toBeUndefined();
+    } finally { vi.useRealTimers(); }
+  });
 });
 
 describe('subscribe', () => {

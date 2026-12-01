@@ -137,6 +137,14 @@ describe('/api/notify-done', () => {
     expect(g.sent[0].webpush.data.body).toBe('Bài cũ 36/40 · “Part 6 khó”');
   });
 
+  it('says the day was made up when the check-in is late', async () => {
+    const data = db();
+    data['learners/u1/data/checkins'] = { raw: JSON.stringify({ '2026-11-23': { at: '2026-11-25T08:00', cards: 0, late: '2026-11-25' } }) };
+    const g = google(data);
+    await handle(await post('u1'), env(), deps(g));
+    expect(g.sent[0].webpush.data.title).toBe('Giỏi đã học bù ngày 23/11');
+  });
+
   it('pushes the check-in to the coach and drops dead tokens', async () => {
     const g = google(db());
     const r = await handle(await post('u1'), env(), deps(g));

@@ -103,8 +103,11 @@ export function replacePlanState(state) { assertStudent(); write(K.plan, state);
 
 /* ---------- check-ins ---------- */
 export const getCheckins = () => read(K.checkins, EMPTY);
+/** Completes a day; a past day counts as made up ("học bù") and the check-in keeps the date it was made up on in `late`. */
 export function completeDay(date, { note } = {}) {
   assertStudent();
+  const today = todayISO();
+  if (date > today) throw new Error('Chưa tới ngày này');
   const day = dayOf(date);
   const cards = cardsReviewed(date);
   const entry = getPlanState()[date] || {};
@@ -112,6 +115,7 @@ export function completeDay(date, { note } = {}) {
   if (!r.ok) throw new Error(r.reason);
   const c = { at: nowLocalISO(), cards, note: String(note || '').trim(), planTitle: day ? day.title : '' };
   if (entry.recall) c.recall = { right: entry.recall.right, total: entry.recall.total };
+  if (date < today) c.late = today;
   write(K.checkins, { ...getCheckins(), [date]: c });
   afterCheckin(date);
   return c;

@@ -93,3 +93,17 @@ describe('dayProgress', () => {
     expect(canComplete({ day: d, planEntry: {} }).reason).toBe('Còn 6 việc trong lộ trình hôm nay');
   });
 });
+
+describe('canMakeUp', () => {
+  it('allows a missed past study day only', async () => {
+    const { canMakeUp } = await import('../src/lib/progress.js');
+    const { dayOf, DAYS } = await import('../src/lib/plan.js');
+    const day = dayOf('2026-11-23');
+    expect(canMakeUp(day, {}, '2026-11-25')).toBe(true);
+    expect(canMakeUp(day, { '2026-11-23': { at: 'x' } }, '2026-11-25')).toBe(false);
+    expect(canMakeUp(day, {}, '2026-11-23')).toBe(false);
+    const sunday = DAYS.find(d => d.kind === 'review' && d.date < '2026-12-31');
+    expect(canMakeUp(sunday, {}, '2027-01-01')).toBe(false);
+    expect(canMakeUp(undefined, {}, '2026-11-25')).toBe(false);
+  });
+});

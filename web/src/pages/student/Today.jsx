@@ -6,8 +6,8 @@ import { useStore } from '../../hooks/useStore.js';
 import { useToday } from '../../hooks/useToday.js';
 import { getPlanState, getCheckins, getActivity, setPlanTask, completeDay, undoCheckin } from '../../services/store.js';
 import { dayOf, KIND, PLAN_START, PLAN_END } from '../../lib/plan.js';
-import { canComplete, streak, dayStatus, dayProgress, isWorkDay, REQUIRED_CARDS } from '../../lib/progress.js';
-import { todayISO, addDays, dmy, weekdayName, daysBetween, timeHM } from '../../lib/dates.js';
+import { canComplete, streak, dayStatus, dayProgress, isWorkDay, canMakeUp, REQUIRED_CARDS } from '../../lib/progress.js';
+import { todayISO, addDays, dm, dmy, weekdayName, daysBetween, timeHM } from '../../lib/dates.js';
 import './student.css';
 
 const KVAR = { test: 'var(--primary)', fixr: 'var(--guide)', fixl: 'var(--learn)', review: 'var(--known)', off: 'var(--soft)' };
@@ -30,6 +30,8 @@ export default function Today() {
   const progress = check ? 1 : work ? done / total : Math.min(1, cards / REQUIRED_CARDS);
   const st = streak(checkins, today);
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
+  // Study days of the past week that were missed and can still be made up, newest first.
+  const missed = last7.filter(d => canMakeUp(dayOf(d), checkins, today)).reverse();
 
   let tag, title;
   if (day) { tag = `${KIND[day.kind]}${day.kind !== 'off' ? ', khoảng ' + day.hours : ''}`; title = day.title; }
@@ -50,6 +52,16 @@ export default function Today() {
         <span className="tag kind-tag">{tag}</span>
         <h1>{title}</h1>
       </div>
+
+      {missed.length > 0 && (
+        <section className="sheet sheet-pad makeup-note" aria-label="Buổi chưa học">
+          <b>{missed.length === 1 ? `Còn buổi ${weekdayName(missed[0])} ${dm(missed[0])} chưa xong` : `Còn ${missed.length} buổi trong tuần qua chưa xong`}</b>
+          <span className="sub">Bận thì học bù sau cũng được: làm các việc và bài kiểm tra của ngày đó, rồi bấm Hoàn thành học bù.</span>
+          <span className="opts">
+            {missed.map(d => <Link key={d} className="btn sm" to={'/plan?day=' + d}>Học bù {weekdayName(d)} {dm(d)}</Link>)}
+          </span>
+        </section>
+      )}
 
       <div className="today-grid">
       <section className="streak tg-streak" aria-label={`Chuỗi ${st} ngày học liên tiếp`}>

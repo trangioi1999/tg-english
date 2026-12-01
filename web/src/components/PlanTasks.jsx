@@ -12,7 +12,11 @@ const dropRecall = html => html.replace(/\s*\+\s*ôn thẻ hôm trước/, '');
 function RecallTask({ day, entry, readOnly, noLinks }) {
   const { recall, recallOk } = dayProgress(day, entry);
   const rec = entry && entry.recall;
-  const live = !readOnly && !noLinks && day.date === todayISO();
+  // Today's check, or the check of a past day being made up ("học bù") from the plan.
+  const today = todayISO();
+  const live = !readOnly && !noLinks && day.date <= today;
+  const late = day.date < today;
+  const back = late ? { back: '/plan?day=' + day.date, backLabel: 'Lộ trình' } : { back: '/today', backLabel: 'Hôm nay' };
   const need = rec ? recallNeeded(rec.total) : null;
   const wrong = (rec && rec.wrong) || [];
   return (
@@ -23,8 +27,8 @@ function RecallTask({ day, entry, readOnly, noLinks }) {
         {rec && <span className={'rs' + (recallOk ? ' ok' : '')}>{recallOk ? `Đạt ${rec.right}/${rec.total}` : `Chưa đạt: ${rec.right}/${rec.total}, cần ${need}`}{rec.tries > 1 ? ` (làm ${rec.tries} lần)` : ''}</span>}
         {live && (
           <span className="ra">
-            {!recallOk && wrong.length > 0 && <Link className="btn sm primary" to="/vocab/session" state={{ title: 'Ôn từ sai của bài cũ', keys: wrong, back: '/today', backLabel: 'Hôm nay' }}>Ôn {wrong.length} từ sai</Link>}
-            <Link className={'btn sm' + (!rec ? ' primary' : '')} to="/recall">{rec ? 'Làm lại' : 'Làm bài kiểm tra'}</Link>
+            {!recallOk && wrong.length > 0 && <Link className="btn sm primary" to="/vocab/session" state={{ title: 'Ôn từ sai của bài cũ', keys: wrong, ...back }}>Ôn {wrong.length} từ sai</Link>}
+            <Link className={'btn sm' + (!rec ? ' primary' : '')} to={late ? '/recall?date=' + day.date : '/recall'}>{rec ? 'Làm lại' : late ? 'Làm bù bài kiểm tra' : 'Làm bài kiểm tra'}</Link>
           </span>
         )}
       </div>

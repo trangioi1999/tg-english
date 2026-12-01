@@ -7,10 +7,10 @@ import PartBars, { worstPart } from '../../components/PartBars.jsx';
 import { useToast } from '../../components/Toast.jsx';
 import { useStore } from '../../hooks/useStore.js';
 import { useToday } from '../../hooks/useToday.js';
-import { getPlanState, setPlanEntry, setPlanTask, replacePlanState } from '../../services/store.js';
-import { DAYS, KIND, DOW, weeks, weekName, weekIndexOf, currentWeekIndex, testDay, shortTest, PLAN_START, cleanScore } from '../../lib/plan.js';
-import { planStats, isWorkDay, dayProgress } from '../../lib/progress.js';
-import { todayISO, dm, daysBetween } from '../../lib/dates.js';
+import { getPlanState, getCheckins, getActivity, setPlanEntry, setPlanTask, replacePlanState, completeDay, undoCheckin } from '../../services/store.js';
+import { DAYS, KIND, DOW, weeks, weekName, weekIndexOf, currentWeekIndex, testDay, shortTest, PLAN_START, cleanScore, dayOf } from '../../lib/plan.js';
+import { planStats, isWorkDay, dayProgress, canComplete, canMakeUp } from '../../lib/progress.js';
+import { todayISO, dm, daysBetween, timeHM } from '../../lib/dates.js';
 import { decodeS4, mergeStudy4, bookmarkletHref, bookmarkletCode, SYNC_URL } from '../../lib/study4.js';
 import './plan.css';
 
@@ -23,7 +23,36 @@ function cellState(d, s, today) {
   return '';
 }
 
-function DayCard({ d, s, today, open, onToggle }) {
+/** Make-up ("học bù") for a past study day: same rule as Hoàn thành hôm nay, the coach is told it was made up late. */
+function MakeUp({ d, s, check, cards, today }) {
+  const toast = useToast();
+  const [note, setNote] = useState('');
+  if (check) {
+    if (!check.late) return null;
+    return (
+      <div className="makeup done">
+        <span><b>Đã học bù</b> ngày {dm(check.late)} lúc {timeHM(check.at)}.</span>
+        <button type="button" className="btn quiet sm" onClick={() => undoCheckin(d.date)}>Hoàn tác</button>
+      </div>
+    );
+  }
+  if (!canMakeUp(d, {}, today)) return null;
+  const can = canComplete({ day: d, planEntry: s, cardsToday: cards });
+  const submit = () => {
+    try { completeDay(d.date, { note }); setNote(''); toast(`Đã học bù ngày ${dm(d.date)}. Người kèm sẽ nhận được thông báo.`); }
+    catch (e) { toast(e.message); }
+  };
+  return (
+    <div className="makeup">
+      <b>Học bù buổi này</b>
+      <span className="sub">{can.ok ? 'Đủ rồi. Bấm để báo người kèm là bạn đã học bù ngày này.' : can.reason.replace(' hôm nay', '') + '. Làm xong các việc ở trên rồi bấm Hoàn thành học bù.'}</span>
+      <input className="input" value={note} onChange={e => setNote(e.target.value)} placeholder="Ghi chú cho người kèm (không bắt buộc)" aria-label={'Ghi chú học bù ' + dm(d.date)} />
+      <button type="button" className={'btn' + (can.ok ? ' primary' : '')} disabled={!can.ok} onClick={submit}>Hoàn thành học bù</button>
+    </div>
+  );
+}
+
+function DayCard({ d, s, check, cards, today, open, onToggle }) {
   const isTest = d.kind === 'test';
   const sum = +s.l > 0 && +s.r > 0 ? +s.l + +s.r : null;
   const src = d.tid ? testDay(d.tid) : null;
@@ -53,6 +82,7 @@ function DayCard({ d, s, today, open, onToggle }) {
               </button>
             </div>
           )}
+          <MakeUp d={d} s={s} check={check} cards={cards} today={today} />
           {isTest && (
             <div className="scores">
               <label>Nghe<input inputMode="numeric" maxLength={3} placeholder="—" value={s.l || ''} onChange={e => score('l', e.target.value)} aria-label={'Điểm Nghe ' + dm(d.date)} /></label>
@@ -97,14 +127,24 @@ function Study4Sync() {
 
 export default function Plan() {
   const state = useStore(getPlanState);
+  const checkins = useStore(getCheckins);
+  const activity = useStore(getActivity);
   const today = useToday();
   const toast = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [sel, setSel] = useState(() => currentWeekIndex(today));
-  const [openDay, setOpenDay] = useState(today);
+  // ?day=YYYY-MM-DD opens that day (links from Hôm nay and back from a make-up check).
+  const [linked] = useState(() => { const q = params.get('day'); return q && dayOf(q) ? q : null; });
+  const [sel, setSel] = useState(() => (linked ? weekIndexOf(linked) : currentWeekIndex(today)));
+  const [openDay, setOpenDay] = useState(linked || today);
   const stats = useMemo(() => planStats(state), [state]);
   const w = weeks[sel];
+
+  useEffect(() => {
+    if (!linked) return;
+    navigate('/plan', { replace: true });
+    setTimeout(() => { const el = document.getElementById('d-' + linked); if (el) el.scrollIntoView({ block: 'center' }); }, 80);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const p = params.get('s4');
@@ -172,7 +212,7 @@ export default function Plan() {
         {sel !== currentWeekIndex(today) && <button type="button" className="btn quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setSel(currentWeekIndex(today))}>Về tuần này</button>}
         <div className="days">
           {w.days.map(d => (
-            <DayCard key={d.date} d={d} s={state[d.date] || {}} today={today} open={openDay === d.date} onToggle={() => setOpenDay(o => (o === d.date ? null : d.date))} />
+            <DayCard key={d.date} d={d} s={state[d.date] || {}} check={checkins[d.date]} cards={(activity[d.date] || []).length} today={today} open={openDay === d.date} onToggle={() => setOpenDay(o => (o === d.date ? null : d.date))} />
           ))}
         </div>
       </section>

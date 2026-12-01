@@ -91,7 +91,7 @@ export default function Overview() {
                 <Link key={d} to={'/coach/day/' + d}>
                   <span className={'bubble' + (s === 'done' ? ' filled' : '')} style={{ marginTop: 2 }} aria-hidden="true" />
                   <span className="tx">
-                    <b>{weekdayName(d)}, {dm(d)}, {s === 'done' ? `xong lúc ${timeHM(c.at)}` : 'bỏ buổi'}</b>
+                    <b>{weekdayName(d)}, {dm(d)}, {s === 'done' ? (c.late ? `học bù ngày ${dm(c.late)}` : `xong lúc ${timeHM(c.at)}`) : 'bỏ buổi'}</b>
                     <span>{s === 'done'
                       ? (c.note ? `“${c.note}”` : sum ? `Đề ${shortTest(dd.test)} được ${sum} điểm: Nghe ${p.l}, Đọc ${p.r}.` : `${c.planTitle || 'Ôn từ vựng'}. Ôn ${c.cards} thẻ.`)
                       : `Chưa ${dd ? dd.title.charAt(0).toLowerCase() + dd.title.slice(1) : 'học'}.`}</span>
