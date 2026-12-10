@@ -25,15 +25,15 @@ export default function ImportPage() {
 
   return (
     <div className="lp">
-      <div className="lp-wrap" style={{ maxWidth: 560, paddingTop: 48, paddingBottom: 48, display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <a className="brand" href="/"><span className="logo">T</span>{APP_NAME}</a>
+      <div className="lp-wrap import-page">
+        <a className="brand" href="/"><span className="logo" aria-hidden="true">T</span><b>{APP_NAME}</b></a>
         <h1>Chuyển dữ liệu sang app mới</h1>
-        {state.step === 'work' && <p className="sub" role="status">Đang chuyển dữ liệu…</p>}
+        {state.step === 'work' && <p className="sub inline" role="status"><span className="dot load" />Đang chuyển dữ liệu…</p>}
         {state.step === 'done' && (
-          <section className="sheet sheet-pad" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <b style={{ font: '600 17px var(--display)' }}>Đã chuyển xong{state.added ? ` ${state.added.toLocaleString('vi-VN')} mục` : ''}.</b>
+          <section className="card stack" role="status">
+            <div className="inline"><span className="pill green">Xong</span><b>Đã chuyển xong{state.added ? ` ${state.added.toLocaleString('vi-VN')} mục` : ''}.</b></div>
             <span className="sub">{state.added ? 'Tiến độ học cũ đã có trong app mới. Những gì đã có sẵn ở đây được giữ nguyên.' : 'Không có gì mới để thêm: app mới đã có đủ dữ liệu này.'}</span>
-            <a className="btn primary block" href="/today">Vào app</a>
+            <a className="btn block" href="/today">Vào app</a>
           </section>
         )}
         {state.step === 'error' && <p className="form-error" role="alert">{state.message}. Thử dán mã bằng tay bên dưới.</p>}

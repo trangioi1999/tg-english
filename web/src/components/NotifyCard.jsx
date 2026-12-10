@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icon from './Icon.jsx';
 import { authMode } from '../services/auth.js';
 
 const supported = () => typeof window !== 'undefined' && 'Notification' in window;
@@ -30,32 +31,39 @@ export default function NotifyCard() {
     try { const p = await Notification.requestPermission(); setPerm(p); if (p === 'granted' && !cloud) showTest(); } catch (e) { setPerm('unsupported'); }
   };
   const text = {
-    granted: ['on', 'Thiết bị này đã bật thông báo'],
-    denied: ['off', 'Thiết bị này đang chặn thông báo'],
-    default: ['off', 'Thiết bị này chưa bật thông báo'],
-    unsupported: ['off', 'Trình duyệt này chưa hỗ trợ thông báo'],
+    granted: ['green', 'Đã bật', 'Thiết bị này sẽ nhận thông báo nhắc học.'],
+    denied: ['red', 'Đang chặn', 'Trình duyệt đang chặn thông báo của trang này.'],
+    default: ['grey', 'Chưa bật', 'Bật để nhận nhắc học và tin từ người kèm trên thiết bị này.'],
+    unsupported: ['grey', 'Chưa hỗ trợ', 'Trình duyệt này chưa hỗ trợ thông báo.'],
   }[perm];
   const ios = isIOS() && !standalone();
   return (
-    <section className="sheet sheet-pad notify">
-      <div className="notify-state"><span className={'state-dot ' + text[0]} aria-hidden="true" /><b>{text[1]}</b></div>
-      {perm === 'default' && <button className="btn primary block" type="button" onClick={ask}>Bật thông báo</button>}
-      {perm === 'granted' && <button className="btn quiet" type="button" onClick={showTest}>Gửi thử một thông báo</button>}
-      {cloud && perm === 'granted' && linked === false && <p className="sub">Chưa nối được thông báo cho thiết bị này. Kiểm tra mạng rồi mở lại trang Cài đặt.</p>}
-      {perm === 'denied' && <p className="sub">Mở cài đặt trang web của trình duyệt, cho phép Thông báo, rồi tải lại trang.</p>}
+    <section className="card notify">
+      <div className="card-h">
+        <h2>Thông báo</h2>
+        <span className={'pill ' + text[0]}>{text[1]}</span>
+      </div>
+      <p className="sub">{text[2]}</p>
+      <div className="inline">
+        {perm === 'default' && <button className="btn sm" type="button" onClick={ask}><Icon name="bell" size={16} />Bật thông báo</button>}
+        {perm === 'granted' && <button className="btn ghost sm" type="button" onClick={showTest}>Gửi thử một thông báo</button>}
+      </div>
+      {cloud && perm === 'granted' && linked === false && <div className="note warn">Chưa nối được thông báo cho thiết bị này. Kiểm tra mạng rồi mở lại trang Cài đặt.</div>}
+      {perm === 'denied' && <div className="note warn">Mở cài đặt trang web của trình duyệt, cho phép Thông báo, rồi tải lại trang.</div>}
       {(ios || perm === 'unsupported') && (
-        <div className="guide">
-          <b>Dùng iPhone?</b>
-          <ol>
-            <li>Mở trang bằng Safari</li>
-            <li>Bấm nút Chia sẻ, chọn "Thêm vào MH chính"</li>
-            <li>Mở app từ màn hình chính rồi bấm Bật thông báo</li>
-          </ol>
+        <div className="callout guide">
+          <Icon name="phone" size={20} />
+          <div className="grow">
+            <b>Dùng iPhone?</b>
+            <ol>
+              <li>Mở trang bằng Safari</li>
+              <li>Bấm nút Chia sẻ, chọn "Thêm vào MH chính"</li>
+              <li>Mở app từ màn hình chính rồi bấm Bật thông báo</li>
+            </ol>
+          </div>
         </div>
       )}
-      {cloud
-        ? <p className="fine">Thông báo được gửi tới mọi thiết bị đã bật ở đây.</p>
-        : <p className="fine">Bản thử nghiệm: thông báo tự động hằng ngày chạy khi app được nối Firebase.</p>}
+      <p className="fine">{cloud ? 'Thông báo được gửi tới mọi thiết bị đã bật ở đây.' : 'Bản thử nghiệm: thông báo tự động hằng ngày chạy khi app được nối Firebase.'}</p>
     </section>
   );
 }

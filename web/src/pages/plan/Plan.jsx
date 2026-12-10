@@ -5,6 +5,7 @@ import ScoreChart from '../../components/ScoreChart.jsx';
 import PlanTasks from '../../components/PlanTasks.jsx';
 import PartBars, { worstPart } from '../../components/PartBars.jsx';
 import { useToast } from '../../components/Toast.jsx';
+import { KIND_PILL } from '../../components/kind.js';
 import { useStore } from '../../hooks/useStore.js';
 import { useToday } from '../../hooks/useToday.js';
 import { getPlanState, getCheckins, getActivity, setPlanEntry, setPlanTask, replacePlanState, completeDay, undoCheckin } from '../../services/store.js';
@@ -30,9 +31,10 @@ function MakeUp({ d, s, check, cards, today }) {
   if (check) {
     if (!check.late) return null;
     return (
-      <div className="makeup done">
-        <span><b>Đã học bù</b> ngày {dm(check.late)} lúc {timeHM(check.at)}.</span>
-        <button type="button" className="btn quiet sm" onClick={() => undoCheckin(d.date)}>Hoàn tác</button>
+      <div className="note ok makeup-done">
+        <Icon name="checkCircle" size={18} />
+        <span className="grow"><b>Đã học bù</b> ngày {dm(check.late)} lúc {timeHM(check.at)}.</span>
+        <button type="button" className="btn ghost sm" onClick={() => undoCheckin(d.date)}><Icon name="undo" size={15} />Hoàn tác</button>
       </div>
     );
   }
@@ -40,14 +42,14 @@ function MakeUp({ d, s, check, cards, today }) {
   const can = canComplete({ day: d, planEntry: s, cardsToday: cards });
   const submit = () => {
     try { completeDay(d.date, { note }); setNote(''); toast(`Đã học bù ngày ${dm(d.date)}. Người kèm sẽ nhận được thông báo.`); }
-    catch (e) { toast(e.message); }
+    catch (e) { toast(e.message, { error: true }); }
   };
   return (
     <div className="makeup">
-      <b>Học bù buổi này</b>
+      <div className="inline"><span className="pill amber">Học bù</span><b>Học bù buổi này</b></div>
       <span className="sub">{can.ok ? 'Đủ rồi. Bấm để báo người kèm là bạn đã học bù ngày này.' : can.reason.replace(' hôm nay', '') + '. Làm xong các việc ở trên rồi bấm Hoàn thành học bù.'}</span>
       <input className="input" value={note} onChange={e => setNote(e.target.value)} placeholder="Ghi chú cho người kèm (không bắt buộc)" aria-label={'Ghi chú học bù ' + dm(d.date)} />
-      <button type="button" className={'btn' + (can.ok ? ' primary' : '')} disabled={!can.ok} onClick={submit}>Hoàn thành học bù</button>
+      <button type="button" className="btn sm" disabled={!can.ok} onClick={submit}><Icon name="checkCircle" size={16} />Hoàn thành học bù</button>
     </div>
   );
 }
@@ -64,20 +66,25 @@ function DayCard({ d, s, check, cards, today, open, onToggle }) {
   return (
     <article id={'d-' + d.date} className={`day k-${d.kind}${s.done ? ' done' : ''}${d.date === today ? ' is-today' : ''}`}>
       <button type="button" className="day-row" aria-expanded={open} onClick={onToggle}>
-        <span className="b" aria-hidden="true" />
+        <span className="b" aria-hidden="true">{s.done && d.kind !== 'off' && <Icon name="check" size={14} strokeWidth={2.5} />}</span>
         <span className="tt">
           <b>{d.title}</b>
-          <span>{d.date === today ? 'Hôm nay' : DOW[d.dow]}, {dm(d.date)}{d.kind !== 'off' ? `. ${KIND[d.kind]}, ${d.hours}` : ''}{!s.done && done && d.kind !== 'off' ? `. Đã làm ${done}/${total}` : ''}</span>
+          <span className="meta-l">
+            <span className="code">{d.date === today ? 'Hôm nay' : DOW[d.dow]}, {dm(d.date)}</span>
+            {d.kind !== 'off' && <span className={'pill ' + KIND_PILL[d.kind]}>{KIND[d.kind]}</span>}
+            {d.kind !== 'off' && <span className="time">{d.hours}</span>}
+            {!s.done && done > 0 && d.kind !== 'off' && <span className="time">Đã làm {done}/{total}</span>}
+          </span>
         </span>
-        {sum ? <span className="right">{sum}</span> : s.done ? <span className="right ok">Xong</span> : null}
-        <Icon name="next" size={18} />
+        {sum ? <span className="score">{sum}</span> : s.done ? <span className="pill green">Xong</span> : (d.date < today && isWorkDay(d)) ? <span className="pill red">Bỏ lỡ</span> : null}
+        <Icon name="next" size={16} className="chev" />
       </button>
       {open && (
         <div className="day-body">
           <PlanTasks day={d} entry={s} onToggle={(i, v) => setPlanTask(d.date, i, v)} />
           {d.kind !== 'off' && (
             <div className="day-meta">
-              <button type="button" className="btn quiet" onClick={() => setPlanEntry(d.date, { done: !s.done })}>
+              <button type="button" className="btn ghost sm" onClick={() => setPlanEntry(d.date, { done: !s.done })}>
                 {s.done ? 'Bỏ đánh dấu xong' : 'Đánh dấu xong cả ngày'}
               </button>
             </div>
@@ -85,15 +92,15 @@ function DayCard({ d, s, check, cards, today, open, onToggle }) {
           <MakeUp d={d} s={s} check={check} cards={cards} today={today} />
           {isTest && (
             <div className="scores">
-              <label>Nghe<input inputMode="numeric" maxLength={3} placeholder="—" value={s.l || ''} onChange={e => score('l', e.target.value)} aria-label={'Điểm Nghe ' + dm(d.date)} /></label>
-              <label>Đọc<input inputMode="numeric" maxLength={3} placeholder="—" value={s.r || ''} onChange={e => score('r', e.target.value)} aria-label={'Điểm Đọc ' + dm(d.date)} /></label>
+              <label>Nghe<input className="input" inputMode="numeric" maxLength={3} placeholder="—" value={s.l || ''} onChange={e => score('l', e.target.value)} aria-label={'Điểm Nghe ' + dm(d.date)} /></label>
+              <label>Đọc<input className="input" inputMode="numeric" maxLength={3} placeholder="—" value={s.r || ''} onChange={e => score('r', e.target.value)} aria-label={'Điểm Đọc ' + dm(d.date)} /></label>
               {sum && <span className="sum">= {sum}</span>}
             </div>
           )}
           {d.tid && <PartBars parts={parts} want={want} markWorst={d.kind !== 'test'} />}
-          {worst && <p className="hint-p">Ưu tiên Part {worst.n}: mới đúng {Math.round(worst.pc * 100)}%.</p>}
-          {d.tid && !parts && d.kind !== 'test' && <p className="hint-p">Chưa có điểm từng Part của đề này. Đồng bộ từ study4 để biết Part nào sai nhiều nhất.</p>}
-          {d.note && d.note !== 'Điểm đầu vào' && d.kind !== 'off' && <p className="day-note">{d.note}</p>}
+          {worst && <div className="note err"><Icon name="target" size={16} />Ưu tiên Part {worst.n}: mới đúng {Math.round(worst.pc * 100)}%.</div>}
+          {d.tid && !parts && d.kind !== 'test' && <p className="sub">Chưa có điểm từng Part của đề này. Đồng bộ từ study4 để biết Part nào sai nhiều nhất.</p>}
+          {d.note && d.note !== 'Điểm đầu vào' && d.kind !== 'off' && <div className="note warn">{d.note}</div>}
         </div>
       )}
     </article>
@@ -106,20 +113,20 @@ function Study4Sync() {
   useEffect(() => { if (ref.current) ref.current.setAttribute('href', bookmarkletHref(SYNC_URL)); }, []);
   const copy = async () => {
     try { await navigator.clipboard.writeText('javascript:' + bookmarkletCode(SYNC_URL)); toast('Đã sao chép. Tạo dấu trang mới trong Chrome, dán mã này vào ô URL.'); }
-    catch (e) { toast('Trình duyệt không cho sao chép ở đây. Hãy kéo nút Đồng bộ TOEIC lên thanh dấu trang.'); }
+    catch (e) { toast('Trình duyệt không cho sao chép ở đây. Hãy kéo nút Đồng bộ TOEIC lên thanh dấu trang.', { error: true }); }
   };
   return (
-    <section className="sheet sheet-pad sync">
-      <h2>Đồng bộ điểm từ study4</h2>
-      <ol>
+    <section className="card sync">
+      <div className="card-h"><h2>Đồng bộ điểm từ study4</h2><span className="pill violet">Tự động điền điểm</span></div>
+      <ol className="steps">
         <li>Trên máy tính, kéo nút Đồng bộ TOEIC lên thanh dấu trang của Chrome. Chỉ cần làm một lần.</li>
         <li>Làm đề trên study4 ở chế độ Làm full test và nộp bài.</li>
         <li>Ở trang bất kỳ của study4 (đã đăng nhập), bấm dấu trang đó. App mở ra với điểm Nghe, Đọc và số câu đúng từng Part đã điền sẵn.</li>
       </ol>
-      <div className="opts">
-        <a ref={ref} className="bm bm-desktop" href="#/plan" onClick={e => { e.preventDefault(); toast('Kéo nút này lên thanh dấu trang, đừng bấm ở đây.'); }}><Icon name="sync" size={18} />Đồng bộ TOEIC</a>
-        <button className="btn quiet" type="button" onClick={copy}>Sao chép mã dấu trang</button>
-        <a className="btn quiet" href="https://study4.com/tests/toeic/" target="_blank" rel="noopener noreferrer">Mở study4</a>
+      <div className="inline">
+        <a ref={ref} className="btn violet sm bm bm-desktop" href="#/plan" onClick={e => { e.preventDefault(); toast('Kéo nút này lên thanh dấu trang, đừng bấm ở đây.'); }}><Icon name="sync" size={16} />Đồng bộ TOEIC</a>
+        <button className="btn ghost sm" type="button" onClick={copy}><Icon name="copy" size={15} />Sao chép mã dấu trang</button>
+        <a className="btn ghost sm" href="https://study4.com/tests/toeic/" target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} />Mở study4</a>
       </div>
     </section>
   );
@@ -151,7 +158,7 @@ export default function Plan() {
     if (!p) return;
     navigate('/plan', { replace: true });
     const list = decodeS4(p);
-    if (!list) { toast('Dữ liệu đồng bộ bị lỗi. Bấm lại dấu trang khi đang mở study4.'); return; }
+    if (!list) { toast('Dữ liệu đồng bộ bị lỗi. Bấm lại dấu trang khi đang mở study4.', { error: true }); return; }
     const r = mergeStudy4(getPlanState(), list);
     replacePlanState(r.state);
     toast(r.ok.length ? `Đã đồng bộ ${r.ok.length} đề: ${r.ok.join(', ')}.` + (r.skip ? ` Bỏ qua ${r.skip} đề không có trong lộ trình.` : '')
@@ -170,24 +177,26 @@ export default function Plan() {
   const doneInWeek = w.days.filter(d => (state[d.date] || {}).done).length;
 
   return (
-    <div className="wrap plan-page">
-      <div className="page-head" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <h1>Lộ trình TOEIC 700</h1>
-        <p className="sub">23/11/2026 đến 07/03/2027, dự phòng tới 14/03. Làm đề, chữa Reading, chữa Listening, lặp lại. {lead}</p>
+    <div className="page plan">
+      <div className="page-h">
+        <div>
+          <h1>Lộ trình TOEIC 700</h1>
+          <p>23/11/2026 đến 07/03/2027, dự phòng tới 14/03. Làm đề, chữa Reading, chữa Listening, lặp lại. {lead}</p>
+        </div>
       </div>
-      <div className="tally">
-        <div><b>{stats.done}<small>/{stats.work}</small></b><span>buổi đã xong</span></div>
-        <div><b>{stats.testsDone}<small>/{stats.tests}</small></b><span>đề đã làm</span></div>
-        <div className="dark"><b>{stats.best || <small>chưa có</small>}</b><span>điểm cao nhất</span></div>
+      <div className="tiles flat">
+        <div className="tile"><span className="tile-h"><Icon name="checkCircle" size={15} />Buổi đã xong</span><strong>{stats.done}<small>/ {stats.work}</small></strong><small>buổi học trong lộ trình</small></div>
+        <div className="tile"><span className="tile-h"><Icon name="note" size={15} />Đề đã làm</span><strong>{stats.testsDone}<small>/ {stats.tests}</small></strong><small>đề full test</small></div>
+        <div className="tile accent"><span className="tile-h"><Icon name="target" size={15} />Điểm cao nhất</span><strong>{stats.best || <small>chưa có</small>}</strong><small>mục tiêu 700</small></div>
       </div>
-      <div className="plan-duo">
-        <section className="sheet sheet-pad">
-          <div className="section-head"><h2>Điểm qua từng đề</h2><span style={{ fontSize: 12, color: 'var(--guide)' }}>Mục tiêu 700</span></div>
-          {!stats.points.length && <p className="hint-p" style={{ marginTop: 6 }}>Nhập điểm Nghe và Đọc sau mỗi đề, đường điểm sẽ hiện ở đây.</p>}
+      <div className="cols-2">
+        <section className="card">
+          <div className="card-h"><h2>Điểm qua từng đề</h2><span className="right pill amber">Mục tiêu 700</span></div>
+          {!stats.points.length && <p className="sub" style={{ marginBottom: 6 }}>Nhập điểm Nghe và Đọc sau mỗi đề, đường điểm sẽ hiện ở đây.</p>}
           <ScoreChart points={stats.points} />
         </section>
-        <section className="sheet sheet-pad">
-          <div className="section-head" style={{ marginBottom: 10 }}><h2>Phiếu tô {DAYS.length} ngày</h2><span className="sub" style={{ fontSize: 12 }}>bấm một ô để mở ngày đó</span></div>
+        <section className="card">
+          <div className="card-h"><h2>Phiếu {DAYS.length} ngày</h2><span className="right h-sub">bấm một ô để mở ngày đó</span></div>
           <div className="omr-sheet">
             <span />
             {COLS.map(c => <span key={c} className="colh">{c}</span>)}
@@ -195,21 +204,24 @@ export default function Plan() {
               <WeekRow key={wk.key} wk={wk} sel={wi === sel} state={state} today={today} onPickWeek={() => setSel(wi)} onPick={pick} />
             ))}
           </div>
-          <div className="key">
+          <div className="legend key">
             <span className="k-test"><i />Làm đề</span><span className="k-fixr"><i />Chữa Reading</span><span className="k-fixl"><i />Chữa Listening</span>
-            <span className="k-review"><i />Chủ nhật ôn tập</span><span><i className="ring" />Bỏ lỡ</span><span><i className="ring todo" />Chưa tới</span>
+            <span className="k-review"><i />Chủ nhật ôn tập</span><span><i className="ring-k miss" />Bỏ lỡ</span><span><i className="ring-k" />Chưa tới</span>
           </div>
         </section>
       </div>
-      <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }} aria-live="polite">
-        <div className="week-head">
-          <div><h2 style={{ fontSize: 20 }}>{weekName(w)}</h2><p className="sub">{dm(w.days[0].date)} – {dm(w.days[w.days.length - 1].date)}, {w.days[0].phase.toLowerCase()}, xong {doneInWeek}/{w.days.length} ngày</p></div>
-          <div className="nav">
-            <button type="button" className="icon-btn" aria-label="Tuần trước" disabled={sel === 0} onClick={() => setSel(sel - 1)}><Icon name="back" size={18} /></button>
-            <button type="button" className="icon-btn" aria-label="Tuần sau" disabled={sel === weeks.length - 1} onClick={() => setSel(sel + 1)}><Icon name="next" size={18} /></button>
+      <section className="card week" aria-live="polite">
+        <div className="card-h week-head">
+          <div className="grow">
+            <h2>{weekName(w)}</h2>
+            <p className="sub">{dm(w.days[0].date)} – {dm(w.days[w.days.length - 1].date)}, {w.days[0].phase.toLowerCase()}, xong {doneInWeek}/{w.days.length} ngày</p>
           </div>
+          {sel !== currentWeekIndex(today) && <button type="button" className="btn ghost sm" onClick={() => setSel(currentWeekIndex(today))}>Về tuần này</button>}
+          <span className="inline nav-btns">
+            <button type="button" className="iconbtn round" aria-label="Tuần trước" disabled={sel === 0} onClick={() => setSel(sel - 1)}><Icon name="back" size={16} /></button>
+            <button type="button" className="iconbtn round" aria-label="Tuần sau" disabled={sel === weeks.length - 1} onClick={() => setSel(sel + 1)}><Icon name="next" size={16} /></button>
+          </span>
         </div>
-        {sel !== currentWeekIndex(today) && <button type="button" className="btn quiet" style={{ alignSelf: 'flex-start' }} onClick={() => setSel(currentWeekIndex(today))}>Về tuần này</button>}
         <div className="days">
           {w.days.map(d => (
             <DayCard key={d.date} d={d} s={state[d.date] || {}} check={checkins[d.date]} cards={(activity[d.date] || []).length} today={today} open={openDay === d.date} onToggle={() => setOpenDay(o => (o === d.date ? null : d.date))} />

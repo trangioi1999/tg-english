@@ -1,11 +1,22 @@
+// Global styles first, so each page's own stylesheet (imported by App) comes after the kit and wins ties.
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import './styles/tokens.css';
+import './styles/kit.css';
+import './styles/base.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import Splash from './components/Splash.jsx';
 import { legacyToPath } from './lib/legacyHash.js';
 import { loadConfig } from './services/config.js';
-import './styles/tokens.css';
-import './styles/base.css';
+import { watchSystemTheme } from './lib/theme.js';
+
+watchSystemTheme();
 
 // Old links (#set-ID, #g-ID, #s4=…, #/…) become clean paths before the router starts.
 const legacy = legacyToPath(location.hash);

@@ -21,14 +21,19 @@ function RecallTask({ day, entry, readOnly, noLinks }) {
   const wrong = (rec && rec.wrong) || [];
   return (
     <li className={'recall-task' + (recallOk ? ' on' : '')}>
-      <span className={'bubble' + (recallOk ? ' filled' : '')} role="img" aria-label={recallOk ? 'Đã đạt' : 'Chưa đạt'} />
+      <span className={'tick-s' + (recallOk ? ' on' : '')} role="img" aria-label={recallOk ? 'Đã đạt' : 'Chưa đạt'} />
       <div className="rt">
         <span className="lbl">Kiểm tra bài cũ: {recall.sets.map(s => s.name).join(', ')} của ngày {dm(recall.from)}, đúng từ 80% trở lên</span>
-        {rec && <span className={'rs' + (recallOk ? ' ok' : '')}>{recallOk ? `Đạt ${rec.right}/${rec.total}` : `Chưa đạt: ${rec.right}/${rec.total}, cần ${need}`}{rec.tries > 1 ? ` (làm ${rec.tries} lần)` : ''}</span>}
+        {rec && (
+          <span className="inline">
+            <span className={'pill ' + (recallOk ? 'green' : 'red')}>{recallOk ? `Đạt ${rec.right}/${rec.total}` : `Chưa đạt ${rec.right}/${rec.total}, cần ${need}`}</span>
+            {rec.tries > 1 && <span className="pill grey">Làm {rec.tries} lần</span>}
+          </span>
+        )}
         {live && (
           <span className="ra">
-            {!recallOk && wrong.length > 0 && <Link className="btn sm primary" to="/vocab/session" state={{ title: 'Ôn từ sai của bài cũ', keys: wrong, ...back }}>Ôn {wrong.length} từ sai</Link>}
-            <Link className={'btn sm' + (!rec ? ' primary' : '')} to={late ? '/recall?date=' + day.date : '/recall'}>{rec ? 'Làm lại' : late ? 'Làm bù bài kiểm tra' : 'Làm bài kiểm tra'}</Link>
+            {!recallOk && wrong.length > 0 && <Link className="btn sm" to="/vocab/session" state={{ title: 'Ôn từ sai của bài cũ', keys: wrong, ...back }}>Ôn {wrong.length} từ sai</Link>}
+            <Link className={'btn sm' + (rec ? ' ghost' : '')} to={late ? '/recall?date=' + day.date : '/recall'}>{rec ? 'Làm lại' : late ? 'Làm bù bài kiểm tra' : 'Làm bài kiểm tra'}</Link>
           </span>
         )}
       </div>
@@ -36,7 +41,7 @@ function RecallTask({ day, entry, readOnly, noLinks }) {
   );
 }
 
-/** The day's to-do list; each task is a bubble you fill in. */
+/** The day's to-do list; each task is a round check that turns green when done. */
 export default function PlanTasks({ day, entry, onToggle, readOnly, noLinks }) {
   const ticks = ticksOf(day, entry);
   const navigate = useNavigate();
@@ -57,8 +62,8 @@ export default function PlanTasks({ day, entry, onToggle, readOnly, noLinks }) {
         return (
           <li key={i} className={ticks[i] ? 'on' : ''}>
             {readOnly
-              ? <span className={'bubble' + (ticks[i] ? ' filled' : '')} role="img" aria-label={ticks[i] ? 'Đã làm' : 'Chưa làm'} />
-              : <input id={id} type="checkbox" className="bubble-check" checked={ticks[i]} onChange={e => onToggle(i, e.target.checked)} />}
+              ? <span className={'tick-s' + (ticks[i] ? ' on' : '')} role="img" aria-label={ticks[i] ? 'Đã làm' : 'Chưa làm'} />
+              : <input id={id} type="checkbox" className="tick" checked={ticks[i]} onChange={e => onToggle(i, e.target.checked)} />}
             <label htmlFor={readOnly ? undefined : id} dangerouslySetInnerHTML={{ __html: noLinks ? stripLinks(t) : rewritePlanLinks(t) }} />
           </li>
         );

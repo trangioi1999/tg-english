@@ -5,8 +5,8 @@ describe('theme', () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute('data-theme');
-    document.head.innerHTML = '<meta name="theme-color" content="#F3F5F1" media="(prefers-color-scheme: light)">'
-      + '<meta name="theme-color" content="#121715" media="(prefers-color-scheme: dark)">';
+    document.head.innerHTML = '<meta name="theme-color" content="#DFE8F7" media="(prefers-color-scheme: light)">'
+      + '<meta name="theme-color" content="#0B0E15" media="(prefers-color-scheme: dark)">';
   });
 
   it('defaults to following the system', () => {
@@ -18,17 +18,19 @@ describe('theme', () => {
     setTheme('dark');
     expect(getTheme()).toBe('dark');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
     const colours = [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.content);
-    expect(colours).toEqual(['#121715', '#121715']);
+    expect(colours).toEqual(['#0B0E15', '#0B0E15']);
   });
 
   it('back to system clears the saved choice and restores per-scheme colours', () => {
     setTheme('light');
     setTheme('system');
     expect(localStorage.getItem('theme')).toBeNull();
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     const colours = [...document.querySelectorAll('meta[name="theme-color"]')].map(m => m.content);
-    expect(colours).toEqual(['#F3F5F1', '#121715']);
+    expect(colours).toEqual(['#DFE8F7', '#0B0E15']);
   });
 
   it('ignores junk in storage and cycles system → light → dark → system', () => {

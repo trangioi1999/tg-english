@@ -11,8 +11,8 @@ export default function Example({ it, onSay, compact }) {
       <p className="ex-en" lang="en">{parts.length === 3 ? <>{parts[0]}<mark>{parts[1]}</mark>{parts[2]}</> : en}</p>
       {vi && <p className="ex-vi">{vi}</p>}
       {onSay && (
-        <button className="sbtn" type="button" data-say onClick={e => { e.stopPropagation(); onSay(en); }}>
-          <Icon name="speaker" size={16} />Nghe câu
+        <button className="link-btn say-btn" type="button" data-say onClick={e => { e.stopPropagation(); onSay(en); }}>
+          <Icon name="speaker" size={15} />Nghe câu
         </button>
       )}
     </div>

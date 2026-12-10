@@ -23,25 +23,26 @@ export default function VoicePanel({ prefs }) {
       <div className="vrow">
         <b>{label}</b>
         {l.length ? (
-          <select aria-label={'Giọng ' + label.toLowerCase()} value={cur ? cur.name : ''}
+          <select className="select" aria-label={'Giọng ' + label.toLowerCase()} value={cur ? cur.name : ''}
             onChange={e => { setPrefs({ ['voice_' + lang]: e.target.value }); setTimeout(() => say(SAMPLE[lang], lang), 50); }}>
             {l.map(v => <option key={v.name} value={v.name}>{v.name} ({v.lang}){isHQ(v) ? ', rõ nhất' : ''}</option>)}
           </select>
-        ) : <p className="vnote warn">{lang === 'vi' ? VI_HELP : 'Máy chưa có giọng tiếng Anh.'}</p>}
+        ) : <p className="note warn">{lang === 'vi' ? VI_HELP : 'Máy chưa có giọng tiếng Anh.'}</p>}
         <label className="vrate">Tốc độ
           <input type="range" min="0.6" max="1.3" step="0.1" value={rate} onChange={e => setPrefs({ [rk]: +e.target.value })} />
           <span>{(+rate).toFixed(1)}×</span>
         </label>
-        <button className="sbtn" type="button" onClick={() => say(SAMPLE[lang], lang)}><Icon name="speaker" size={16} />Nghe thử</button>
+        <button className="btn ghost sm" type="button" onClick={() => say(SAMPLE[lang], lang)}><Icon name="speaker" size={15} />Nghe thử</button>
       </div>
     );
   };
   return (
-    <div className="sheet vpanel">
+    <div className="card vpanel enter">
+      <div className="card-h"><h2>Giọng đọc</h2></div>
       {row('en', 'Tiếng Anh')}
       {row('vi', 'Tiếng Việt')}
-      <p className="vnote">Web tự chọn giọng rõ nhất có trên máy. Giọng có chữ Premium, Enhanced (Nâng cao) hoặc Natural nghe tự nhiên nhất.</p>
-      {vlist('en').length > 0 && !vlist('en').some(isHQ) && <p className="vnote warn">{EN_HELP}</p>}
+      <p className="fine">Web tự chọn giọng rõ nhất có trên máy. Giọng có chữ Premium, Enhanced (Nâng cao) hoặc Natural nghe tự nhiên nhất.</p>
+      {vlist('en').length > 0 && !vlist('en').some(isHQ) && <p className="note warn">{EN_HELP}</p>}
     </div>
   );
 }

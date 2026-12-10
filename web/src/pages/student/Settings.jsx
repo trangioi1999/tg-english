@@ -1,26 +1,41 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Icon from '../../components/Icon.jsx';
 import NotifyCard from '../../components/NotifyCard.jsx';
 import { ThemePicker } from '../../components/ThemeControls.jsx';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useStore } from '../../hooks/useStore.js';
+import { authMode } from '../../services/auth.js';
 import { getSettings, setSettings } from '../../services/store.js';
 import { kv } from '../../services/kv.js';
 import { decodeData, mergeInto } from '../../lib/migrate.js';
 import './student.css';
 
-export function Switch({ checked, onChange, label }) {
-  return <button type="button" role="switch" className="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} />;
+/** TG Dock switch row: the whole row is the label, the checkbox draws as a switch. */
+export function SwitchRow({ title, hint, checked, onChange }) {
+  return (
+    <label className="sw">
+      <span className="t"><b>{title}</b>{hint && <small>{hint}</small>}</span>
+      <input type="checkbox" role="switch" checked={checked} onChange={e => onChange(e.target.checked)} />
+    </label>
+  );
 }
+
+const ROLE = { student: 'Người học', coach: 'Người kèm' };
 
 export function AccountCard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const cloud = authMode() === 'firebase';
   return (
-    <section className="sheet who-card">
-      <span className="av" aria-hidden="true">{user.name.charAt(0)}</span>
-      <span className="tx"><b>{user.name}</b><span>{user.email}</span></span>
-      <button type="button" className="btn danger" onClick={async () => { await logout(); navigate('/', { replace: true }); }}>Đăng xuất</button>
+    <section className="card who-card">
+      <span className="avatar lg" aria-hidden="true">{user.name.charAt(0)}</span>
+      <span className="tx">
+        <b>{user.name}</b>
+        <small>{user.email}</small>
+        <span className="inline"><span className="pill blue">{ROLE[user.role]}</span><span className={'pill ' + (cloud ? 'green' : 'grey')}>{cloud ? 'Đồng bộ đám mây' : 'Lưu trên máy này'}</span></span>
+      </span>
+      <button type="button" className="btn danger sm" onClick={async () => { await logout(); navigate('/', { replace: true }); }}><Icon name="logout" size={16} />Đăng xuất</button>
     </section>
   );
 }
@@ -37,14 +52,16 @@ export function ImportBox({ after }) {
     } catch (err) { setError(err.message); }
   };
   return (
-    <form className="sheet sheet-pad import-box" onSubmit={run}>
-      <label className="field">Nhập dữ liệu từ bản cũ
-        <span className="sub">Mở trang cũ, bấm “Sao chép mã” rồi dán vào đây. Tiến độ đang có không bị ghi đè.</span>
-        <textarea className="input" rows={3} value={code} onChange={e => { setCode(e.target.value); setError(''); }}
-          spellCheck={false} autoComplete="off" aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'import-error' : undefined} />
-      </label>
+    <form className="card import-box" onSubmit={run}>
+      <div className="card-h"><h2>Nhập dữ liệu từ bản cũ</h2></div>
+      <div className="field">
+        <label htmlFor="import-code">Mã dữ liệu</label>
+        <textarea id="import-code" className="input mono" rows={3} value={code} onChange={e => { setCode(e.target.value); setError(''); }}
+          spellCheck={false} autoComplete="off" aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'import-error' : 'import-hint'} />
+        <small id="import-hint">Mở trang cũ, bấm “Sao chép mã” rồi dán vào đây. Tiến độ đang có không bị ghi đè.</small>
+      </div>
       {error && <p className="form-error" id="import-error" role="alert">{error}. Kiểm tra đã dán đủ mã chưa.</p>}
-      <button className="btn" type="submit" disabled={!code.trim()}>Nhập dữ liệu</button>
+      <button className="btn sm" type="submit" disabled={!code.trim()}><Icon name="upload" size={16} />Nhập dữ liệu</button>
     </form>
   );
 }
@@ -52,22 +69,20 @@ export function ImportBox({ after }) {
 export default function Settings() {
   const s = useStore(() => getSettings('student'));
   return (
-    <div className="wrap settings-page">
-      <h1>Cài đặt</h1>
-      <section className="sheet">
-        <div className="set-row">
-          <span className="tx"><b>Nhắc học mỗi ngày</b><span>Chỉ nhắc khi hôm đó bạn chưa hoàn thành</span></span>
-          <Switch label="Nhắc học mỗi ngày" checked={s.reminder} onChange={v => setSettings('student', { reminder: v })} />
-        </div>
-        <label className="set-row" style={{ opacity: s.reminder ? 1 : 0.5 }}>
-          <span className="tx"><b>Giờ nhắc</b></span>
-          <input type="time" value={s.reminderTime} disabled={!s.reminder} onChange={e => e.target.value && setSettings('student', { reminderTime: e.target.value })} />
+    <div className="page narrow settings">
+      <div className="page-h"><div><h1>Cài đặt</h1><p>Nhắc học, giao diện và thông báo trên thiết bị này.</p></div></div>
+      <AccountCard />
+      <section className="card">
+        <div className="card-h"><h2>Nhắc học</h2></div>
+        <SwitchRow title="Nhắc học mỗi ngày" hint="Chỉ nhắc khi hôm đó bạn chưa hoàn thành" checked={s.reminder} onChange={v => setSettings('student', { reminder: v })} />
+        <label className={'set-row' + (s.reminder ? '' : ' off')}>
+          <span className="t"><b>Giờ nhắc</b><small>Theo giờ Việt Nam</small></span>
+          <input className="input time" type="time" value={s.reminderTime} disabled={!s.reminder} onChange={e => e.target.value && setSettings('student', { reminderTime: e.target.value })} />
         </label>
       </section>
-      <ThemePicker />
+      <section className="card"><ThemePicker /></section>
       <NotifyCard />
       <ImportBox />
-      <AccountCard />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Icon from '../../components/Icon.jsx';
 import MonthCalendar from '../../components/MonthCalendar.jsx';
 import ScoreChart from '../../components/ScoreChart.jsx';
 import { useStore } from '../../hooks/useStore.js';
@@ -44,58 +45,61 @@ export default function Overview() {
   }
 
   return (
-    <div className="wrap coach-page">
-      <div className="page-head" style={{ display: 'flex', flexDirection: 'column' }}>
-        <span className="sub">{weekdayName(today)}, {dmy(today)}</span>
-        <h1>Tổng quan</h1>
+    <div className="page coach">
+      <div className="page-h">
+        <div><span className="eyebrow">{weekdayName(today)}, {dmy(today)}</span><h1>Tổng quan</h1><p>Người học đang đi tới đâu trong lộ trình TOEIC 700.</p></div>
       </div>
       <div className="coach-top">
-      <Link className="hero-status" to={'/coach/day/' + today}>
-        <span className="mini" style={{ '--p': Math.round(frac * 100) + '%' }}><span>{check ? '✓' : work ? `${done}/${total}` : `${cards}`}</span></span>
-        <span className="tx">
-          {check ? (
-            <><b>Hôm nay người học đã hoàn thành lúc {timeHM(check.at)}</b><span>{check.note ? `“${check.note}”` : `${day ? day.title + '. ' : ''}Đã ôn ${check.cards} thẻ.`}</span></>
-          ) : (
-            <><b>Hôm nay người học chưa hoàn thành</b><span>{day && day.kind !== 'off' ? `${day.title}. ${work ? `Đã làm ${done}/${total} việc và ` : ''}` : ''}ôn {cards} thẻ.</span></>
-          )}
-        </span>
-      </Link>
-      <div className="stats4">
-        <div><b>{st} ngày</b><span>học liên tiếp</span></div>
-        <div><b>{past.length ? <>{pastDone}<small>/{past.length}</small></> : 0}</b><span>{past.length ? 'buổi đã hoàn thành' : 'lộ trình chưa bắt đầu'}</span></div>
-        <div><b>{last ? last.v : <small>chưa có</small>}</b><span>điểm đề gần nhất{last && prev ? (last.v >= prev.v ? `, tăng ${last.v - prev.v}` : `, giảm ${prev.v - last.v}`) : ''}</span></div>
-        <div><b>{known.toLocaleString('vi-VN')}</b><span>thẻ từ đã thuộc</span></div>
-      </div>
-      </div>
-      <div className="t-grid">
-        <div className="t-col">
-          <section className="sheet sheet-pad">
-            <MonthCalendar year={Math.floor(m / 12)} month0={m % 12} today={today} statusOf={statusOf}
-              onPick={iso => navigate('/coach/day/' + iso)} canPrev={m > min} canNext={m < max} onPrev={() => setM(m - 1)} onNext={() => setM(m + 1)} />
-            <p className="sub" style={{ fontSize: 12, marginTop: 6 }}>Bấm vào một ngày để xem chi tiết</p>
-          </section>
+        <Link className={'card hero-status' + (check ? ' done' : '')} to={'/coach/day/' + today}>
+          <span className={'ring' + (check ? ' done' : '')} style={{ '--p': Math.round(frac * 100) + '%' }}>
+            <span>{check ? <Icon name="check" size={26} strokeWidth={2.5} /> : work ? `${done}/${total}` : `${cards}`}</span>
+          </span>
+          <span className="tx">
+            <span className={'pill ' + (check ? 'green' : 'amber')}>{check ? 'Đã hoàn thành' : 'Chưa hoàn thành'}</span>
+            {check ? (
+              <><b>Hôm nay người học đã hoàn thành lúc {timeHM(check.at)}</b><span>{check.note ? `“${check.note}”` : `${day ? day.title + '. ' : ''}Đã ôn ${check.cards} thẻ.`}</span></>
+            ) : (
+              <><b>Hôm nay người học chưa hoàn thành</b><span>{day && day.kind !== 'off' ? `${day.title}. ${work ? `Đã làm ${done}/${total} việc và ` : ''}` : ''}ôn {cards} thẻ.</span></>
+            )}
+          </span>
+          <Icon name="arrowR" size={18} className="go" />
+        </Link>
+        <div className="tiles four flat stats4">
+          <div className="tile"><span className="tile-h"><Icon name="flame" size={15} />Học liên tiếp</span><strong>{st}<small>ngày</small></strong><small>không bỏ buổi nào</small></div>
+          <div className="tile"><span className="tile-h"><Icon name="checkCircle" size={15} />Buổi đã xong</span><strong>{past.length ? <>{pastDone}<small>/ {past.length}</small></> : 0}</strong><small>{past.length ? 'buổi đã hoàn thành' : 'lộ trình chưa bắt đầu'}</small></div>
+          <div className="tile"><span className="tile-h"><Icon name="target" size={15} />Đề gần nhất</span><strong>{last ? last.v : <small>chưa có</small>}</strong>{last && prev ? <small className={last.v >= prev.v ? 'up' : 'down'}>{last.v >= prev.v ? `tăng ${last.v - prev.v}` : `giảm ${prev.v - last.v}`} điểm</small> : <small>điểm</small>}</div>
+          <div className="tile"><span className="tile-h"><Icon name="cards" size={15} />Thẻ đã thuộc</span><strong>{known.toLocaleString('vi-VN')}</strong><small>thẻ từ</small></div>
         </div>
-        <div className="t-col">
-          <section className="sheet sheet-pad">
-            <div className="section-head"><h2>Điểm qua từng đề</h2><span style={{ fontSize: 12, color: 'var(--guide)' }}>Mục tiêu 700</span></div>
-            {!pts.length && <p className="sub" style={{ fontSize: 13, marginTop: 6 }}>Chưa có điểm đề nào</p>}
+      </div>
+      <div className="cols-2">
+        <section className="card">
+          <MonthCalendar year={Math.floor(m / 12)} month0={m % 12} today={today} statusOf={statusOf}
+            onPick={iso => navigate('/coach/day/' + iso)} canPrev={m > min} canNext={m < max} onPrev={() => setM(m - 1)} onNext={() => setM(m + 1)} />
+          <p className="fine" style={{ marginTop: 10 }}>Bấm vào một ngày để xem chi tiết</p>
+        </section>
+        <div className="stack">
+          <section className="card">
+            <div className="card-h"><h2>Điểm qua từng đề</h2><span className="right pill amber">Mục tiêu 700</span></div>
+            {!pts.length && <p className="sub">Chưa có điểm đề nào.</p>}
             <ScoreChart points={pts} />
           </section>
-          <section className="feed">
-            <h2>Gần đây</h2>
-            {!feed.length && <p className="empty" style={{ padding: 20 }}>Chưa có ngày học nào được ghi lại. Khi người học bấm Hoàn thành, ngày đó sẽ hiện ở đây.</p>}
+          <section className="card feed">
+            <div className="card-h"><h2>Gần đây</h2>{feed.length > 0 && <span className="pill grey">{feed.length}</span>}</div>
+            {!feed.length && <div className="empty-box"><b>Chưa có ngày học nào</b><span>Khi người học bấm Hoàn thành, ngày đó sẽ hiện ở đây.</span></div>}
             {feed.map(({ d, s }) => {
               const c = checkins[d], dd = dayOf(d), p = plan[d] || {};
               const sum = dd && dd.kind === 'test' && +p.l > 0 && +p.r > 0 ? +p.l + +p.r : null;
               return (
-                <Link key={d} to={'/coach/day/' + d}>
-                  <span className={'bubble' + (s === 'done' ? ' filled' : '')} style={{ marginTop: 2 }} aria-hidden="true" />
-                  <span className="tx">
-                    <b>{weekdayName(d)}, {dm(d)}, {s === 'done' ? (c.late ? `học bù ngày ${dm(c.late)}` : `xong lúc ${timeHM(c.at)}`) : 'bỏ buổi'}</b>
-                    <span>{s === 'done'
+                <Link key={d} className="row" to={'/coach/day/' + d}>
+                  <span className={'logo ' + (s === 'done' ? 'ok' : 'bad')} aria-hidden="true"><Icon name={s === 'done' ? 'check' : 'x'} size={16} strokeWidth={2.25} /></span>
+                  <span className="txt">
+                    <b>{weekdayName(d)}, {dm(d)}</b>
+                    <small>{s === 'done'
                       ? (c.note ? `“${c.note}”` : sum ? `Đề ${shortTest(dd.test)} được ${sum} điểm: Nghe ${p.l}, Đọc ${p.r}.` : `${c.planTitle || 'Ôn từ vựng'}. Ôn ${c.cards} thẻ.`)
-                      : `Chưa ${dd ? dd.title.charAt(0).toLowerCase() + dd.title.slice(1) : 'học'}.`}</span>
+                      : `Chưa ${dd ? dd.title.charAt(0).toLowerCase() + dd.title.slice(1) : 'học'}.`}</small>
                   </span>
+                  <span className={'pill ' + (s === 'done' ? (c.late ? 'amber' : 'green') : 'red')}>{s === 'done' ? (c.late ? `Học bù ${dm(c.late)}` : timeHM(c.at)) : 'Bỏ buổi'}</span>
+                  <span className="go"><Icon name="arrowR" size={16} /></span>
                 </Link>
               );
             })}

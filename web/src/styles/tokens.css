@@ -1,44 +1,105 @@
-/* Answer-sheet identity: finished work is a filled pencil bubble; pink drop-out ink marks guides
-   (today, the 700 goal, missed days); blue is the action colour. */
+/* TG Dock design tokens (light by default, dark on html.dark), plus the few aliases this app adds.
+   html.dark is set by src/lib/theme.js (and before first paint by index.html): it follows the OS
+   unless the learner forced Sáng / Tối in Cài đặt. Components read only these variables. */
+
 :root {
-  --paper: #F3F5F1; --sheet: #FFFFFF; --sheet-2: #EEF1ED;
-  --ink: #1B2220; --on-ink: #FFFFFF; --ink-soft: #3A4542;
-  --soft: #56625D; --faint: #6B7772; --rule: #DAE0DB; --line-strong: #C9D1CB; --track: #DDE3DE;
-  --guide: #C93A66; --guide-strong: #A82C53; --guide-tint: #FBE8EE; --guide-rule: #E7C3CF;
-  --primary: #2347D6; --primary-hover: #1A36A8; --on-primary: #FFFFFF; --primary-soft: #E5EBFC;
-  --known: #1D7F53; --known-soft: #DDF2E6;
-  --learn: #B86200; --learn-ink: #8F4A00; --learn-soft: #FBEDDC;
-  --new: #9AA59F;
-  --shadow: 0 18px 36px -24px rgba(27, 34, 32, .45);
-  --display: "Lexend", "Be Vietnam Pro", system-ui, sans-serif;
-  --body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --ipa: "Charis SIL", "Doulos SIL", "Lucida Sans Unicode", "Segoe UI", serif;
-  --r-sheet: 18px;
+  /* page background: a cool blue-grey gradient the glass sits on */
+  --bg-1: #dfe8f7;
+  --bg-2: #b9c7de;
+
+  /* surfaces */
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.9);
+  --line: rgba(15, 30, 70, 0.08);
+  --line-strong: rgba(15, 30, 70, 0.14);
+  --surface: #fff;
+  --surface-sub: rgba(255, 255, 255, 0.75);
+  --hover: rgba(255, 255, 255, 0.88);
+  --window: rgba(246, 248, 252, 0.82);
+  --side: rgba(255, 255, 255, 0.45);
+  --card-border: rgba(255, 255, 255, 0.8);
+
+  /* text */
+  --ink: #101828;
+  --ink-2: #344054;
+  --muted: #667085;
+
+  /* accent + status (each has a -soft tint for backgrounds) */
+  --blue: #1f6bff;    --blue-2: #0b57e8;  --blue-soft: #e8f0ff;
+  --green: #12b76a;   --green-soft: #e3f8ee;
+  --orange: #f2640c;  --orange-soft: #fff0e5;
+  --red: #e5372b;     --red-soft: #feeceb;
+  --amber: #c27803;   --amber-soft: #fff5db;
+  --violet: #7a5af8;  --violet-soft: #f0ecff;
+  --grey: #98a2b3;
+
+  /* readable text on the -soft tints */
+  --on-red-soft: #b42318;
+  --on-green-soft: #027a48;
+  --on-amber-soft: #93370d;
+  --on-violet-soft: #5925dc;
+  --on-orange-soft: #b93815;
+  --grey-soft: #eef1f6;
+  --track: rgba(15, 30, 70, 0.09);   /* empty part of bars, rings and meters */
+
+  /* depth */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.05), 0 16px 40px rgba(16, 24, 40, 0.12);
+  --shadow-pop: 0 24px 60px rgba(16, 24, 40, 0.22);
+  --focus-ring: 0 0 0 4px rgba(31, 107, 255, 0.12);
+
+  /* shape */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-pill: 999px;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: .16s;
+  --dur-lift: .18s;
+  --dur-layout: .28s;
+
+  /* type */
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ipa: "Inter", "Charis SIL", "Doulos SIL", "Segoe UI", sans-serif;
+
+  /* app aliases: what a card or a day "is" maps onto the status colours */
+  --known: var(--green);  --known-soft: var(--green-soft);  --on-known-soft: var(--on-green-soft);  /* đã thuộc, đã xong */
+  --learn: var(--amber);  --learn-soft: var(--amber-soft);  --on-learn-soft: var(--on-amber-soft);  /* đang học, chưa xong */
+  --new: var(--grey);                                                                            /* chưa học */
+  --k-test: var(--blue); --k-fixr: var(--violet); --k-fixl: var(--orange); --k-review: var(--green); --k-off: var(--grey);
+
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #121715; --sheet: #1A201E; --sheet-2: #222A27;
-    --ink: #E8EEEA; --on-ink: #121715; --ink-soft: #B9C3BE;
-    --soft: #A3AFA9; --faint: #8C9893; --rule: #2C3532; --line-strong: #3A4542; --track: #2E3734;
-    --guide: #F07B9B; --guide-strong: #F59AB3; --guide-tint: #3A1F28; --guide-rule: #4A2C36;
-    --primary: #8AA1FF; --primary-hover: #A9BAFF; --on-primary: #0E1430; --primary-soft: #1F2A55;
-    --known: #4FD394; --known-soft: #14352A;
-    --learn: #F2B84B; --learn-ink: #F2B84B; --learn-soft: #3A2E14;
-    --new: #5C6763;
-    --shadow: 0 18px 36px -24px rgba(0, 0, 0, .8);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #121715; --sheet: #1A201E; --sheet-2: #222A27;
-  --ink: #E8EEEA; --on-ink: #121715; --ink-soft: #B9C3BE;
-  --soft: #A3AFA9; --faint: #8C9893; --rule: #2C3532; --line-strong: #3A4542; --track: #2E3734;
-  --guide: #F07B9B; --guide-strong: #F59AB3; --guide-tint: #3A1F28; --guide-rule: #4A2C36;
-  --primary: #8AA1FF; --primary-hover: #A9BAFF; --on-primary: #0E1430; --primary-soft: #1F2A55;
-  --known: #4FD394; --known-soft: #14352A;
-  --learn: #F2B84B; --learn-ink: #F2B84B; --learn-soft: #3A2E14;
-  --new: #5C6763;
-  --shadow: 0 18px 36px -24px rgba(0, 0, 0, .8);
+
+html.dark {
+  --bg-1: #0b0e15; --bg-2: #141925;
+  --glass: rgba(32, 37, 49, 0.72); --glass-strong: rgba(40, 46, 60, 0.92);
+  --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.15);
+  --surface: #1c202b; --surface-sub: rgba(255, 255, 255, 0.04); --hover: rgba(255, 255, 255, 0.06);
+  --window: rgba(16, 19, 27, 0.94); --side: rgba(255, 255, 255, 0.03);
+  --card-border: rgba(255, 255, 255, 0.06);
+  --ink: #f2f4f7; --ink-2: #cdd3dd; --muted: #8b95a7;
+  --blue: #3b82ff; --blue-2: #8db4ff; --blue-soft: rgba(59, 130, 255, 0.16);
+  --green-soft: rgba(18, 183, 106, 0.16); --orange-soft: rgba(242, 100, 12, 0.16);
+  --red-soft: rgba(229, 55, 43, 0.18); --amber-soft: rgba(247, 144, 9, 0.16);
+  --violet-soft: rgba(122, 90, 248, 0.2);
+  --amber: #f5a524; --grey: #667085;
+  --on-red-soft: #ff8f86; --on-green-soft: #5fe3a1; --on-amber-soft: #fbbf5c;
+  --on-violet-soft: #b9a6ff; --on-orange-soft: #ffa36b;
+  --grey-soft: rgba(255, 255, 255, 0.08);
+  --track: rgba(255, 255, 255, 0.1);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 24px 60px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
+
+/* Windows renders Inter thinner than macOS: a touch of weight and contrast there (html.win, set in index.html). */
+html.win body { font-weight: 500; }
+html.win:not(.dark) { --muted: #4f5b6e; --ink-2: #26303f; --line: rgba(15, 30, 70, 0.11); }
+html.win.dark { --muted: #a3acbb; --ink-2: #dde2ea; }
