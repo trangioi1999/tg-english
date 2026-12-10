@@ -1,24 +1,34 @@
 /* Lộ trình: score chart, the 112-day sheet, the week's day list and study4 sync. */
-.plan .tiles .tile strong { font-size: 24px; }
+/* week on the left (what to do), the whole sheet pinned on the right (where you are), then score and sync */
+.plan-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto 1fr; align-items: start; }
+.plan-week { grid-column: 1; grid-row: 1; }
+.plan-sheet { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 84px; }
+.plan-score { grid-column: 1; grid-row: 2; }
+.plan-grid > .sync { grid-column: 1; grid-row: 3; }
+@media (max-width: 1180px) {
+  .plan-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .plan-grid > * { grid-column: 1 !important; grid-row: auto !important; }
+  .plan-sheet { position: static; }
+}
 
 .k-test { --k: var(--k-test); } .k-fixr { --k: var(--k-fixr); } .k-fixl { --k: var(--k-fixl); } .k-review { --k: var(--k-review); } .k-off { --k: var(--k-off); }
 
 /* ---------- 112-day sheet ---------- */
-.omr-sheet { display: grid; grid-template-columns: 64px repeat(7, minmax(0, 1fr)); gap: 6px 4px; align-items: center; text-align: center; }
-.omr-sheet .colh { font-size: 11px; font-weight: 600; color: var(--muted); }
-.omr-sheet .wk { font: 500 11.5px var(--mono); color: var(--muted); text-align: left; background: none; border: 0; padding: 0 6px; min-height: 28px; border-radius: var(--r-sm); white-space: nowrap; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.omr-sheet { display: grid; grid-template-columns: 58px repeat(7, minmax(0, 1fr)); gap: 2px; align-items: center; text-align: center; }
+.omr-sheet .colh { font-size: 11px; font-weight: 600; color: var(--muted); padding-bottom: 4px; }
+.omr-sheet .wk { font-size: 12px; font-weight: 500; color: var(--muted); text-align: left; background: none; border: 0; padding: 0 8px; min-height: 26px; border-radius: var(--r-sm); white-space: nowrap; font-variant-numeric: tabular-nums; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
 .omr-sheet .wk:hover { background: var(--hover); color: var(--ink); }
 .omr-sheet .wk.sel { background: var(--blue-soft); color: var(--blue-2); font-weight: 600; }
-.cell { justify-self: center; width: 30px; height: 30px; border-radius: 50%; border: 0; background: none; padding: 0; display: grid; place-items: center; transition: transform var(--dur) var(--ease); }
-.cell:hover { transform: scale(1.12); }
-.cell i { display: block; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface-sub); transition: background-color var(--dur) var(--ease); }
+.cell { justify-self: center; width: 26px; height: 26px; border-radius: 50%; border: 0; background: none; padding: 0; display: grid; place-items: center; transition: transform var(--dur) var(--ease); }
+.cell:hover { transform: scale(1.15); }
+.cell i { display: block; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: transparent; transition: background-color var(--dur) var(--ease); }
 .cell.done i { background: var(--k); border-color: var(--k); }
-.cell.missed i { border-color: var(--red); background: var(--red-soft); }
-.cell.today i { border: 2px solid var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
-.cell.k-off i { width: 8px; height: 8px; border: 0; background: var(--k-off); opacity: .5; }
+.cell.missed i { border-color: color-mix(in srgb, var(--red) 70%, transparent); background: var(--red-soft); }
+.cell.today i { width: 18px; height: 18px; border: 2px solid var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.cell.k-off i { width: 6px; height: 6px; border: 0; background: var(--k-off); opacity: .45; }
 .cell.k-off.done i { opacity: 1; }
 .cell:focus-visible { outline-offset: 0; }
-.key { margin-top: 16px; }
+.key { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); gap: 6px 12px; font-size: 12px; }
 .key i { width: 10px; height: 10px; border-radius: 50%; background: var(--k); display: inline-block; }
 .key i.ring-k { background: var(--surface-sub); border: 1.5px solid var(--line-strong); }
 .key i.ring-k.miss { border-color: var(--red); background: var(--red-soft); }
@@ -72,3 +82,12 @@
 .steps li::before { content: counter(st); flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--violet-soft); color: var(--on-violet-soft); font: 600 12px var(--mono); margin-top: -1px; }
 .bm { cursor: grab; }
 @media (hover: none) { .bm-desktop { display: none; } }
+@media (max-width: 720px) {
+  .plan .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .plan .tile { padding: 12px; }
+  .plan .tile-h { font-size: 11.5px; }
+  .plan .tile-h > svg { display: none; }
+  .plan .tile strong { font-size: 20px; margin-top: 6px; }
+  .plan .tile strong small { font-size: 12px; }
+  .plan .tile > small { font-size: 11px; }
+}

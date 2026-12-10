@@ -176,3 +176,12 @@
 .ex.sm { align-items: flex-start; margin-top: 6px; padding-top: 6px; gap: 2px; border-top-style: dashed; }
 .ex.sm .ex-en { font-size: 13.5px; }
 .ex.sm .ex-vi { font-size: 12.5px; }
+
+/* whole-bank summary: four counts as divided columns, not boxes inside a box */
+@media (min-width: 721px) {
+  .summary .tiles { gap: 0; }
+  .summary .tile { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 2px 20px; border-left: 1px solid var(--line); }
+  .summary .tile:first-child { border-left: 0; padding-left: 0; }
+  .summary .tile:hover { transform: none; box-shadow: none; }
+  .summary .tile strong { font-size: 26px; }
+}

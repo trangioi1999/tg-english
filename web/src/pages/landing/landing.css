@@ -69,7 +69,7 @@
 
 /* sections */
 .lp-sec { padding-top: clamp(56px, 8vw, 96px); display: flex; flex-direction: column; gap: 10px; }
-.lp-eyebrow { font: 500 12px var(--mono); color: var(--blue-2); letter-spacing: 0.4px; text-transform: uppercase; }
+.lp-eyebrow { font-size: 14px; font-weight: 600; color: var(--blue-2); }
 .lp-sec > h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 18px; }
 
 .lp-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; }
@@ -183,3 +183,17 @@ html.dark .auth-tabs a.on { background: rgba(255, 255, 255, 0.12); box-shadow: n
 .import-page { max-width: 560px; padding-top: 48px; padding-bottom: 48px; display: flex; flex-direction: column; gap: 18px; }
 .import-page .brand { padding: 0; }
 .import-page h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.4px; }
+/* the closing call to action wears the same blue as the app's Hôm nay panel */
+.lp-final { color: #fff; border: 0; border-radius: 24px;
+  background:
+    radial-gradient(520px 260px at 92% -20%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(420px 300px at -10% 120%, rgba(120, 90, 255, 0.35), transparent 70%),
+    linear-gradient(135deg, #2f74ff 0%, #1f5ef0 55%, #1849c9 100%);
+  box-shadow: 0 1px 2px rgba(16, 40, 120, 0.2), 0 18px 40px -12px rgba(31, 94, 240, 0.55); }
+html.dark .lp-final { background: radial-gradient(520px 260px at 92% -20%, rgba(140, 180, 255, 0.22), transparent 70%), linear-gradient(135deg, #2357d6 0%, #1a46b4 55%, #15388f 100%); }
+.lp-final h2 { color: #fff; }
+.lp-final p { color: rgba(255, 255, 255, 0.82); }
+.lp-final-dots i { background: #5fe3a1; }
+.lp-final-dots i.today { border-color: #fff; }
+.lp-final .btn:not(.ghost) { background: #fff; color: #1849c9; box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.3); }
+.lp-final .btn:not(.ghost):hover { background: #f0f5ff; color: #1849c9; }

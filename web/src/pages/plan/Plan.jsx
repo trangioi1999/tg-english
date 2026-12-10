@@ -70,7 +70,7 @@ function DayCard({ d, s, check, cards, today, open, onToggle }) {
         <span className="tt">
           <b>{d.title}</b>
           <span className="meta-l">
-            <span className="code">{d.date === today ? 'Hôm nay' : DOW[d.dow]}, {dm(d.date)}</span>
+            <span className="day-date">{d.date === today ? 'Hôm nay' : DOW[d.dow]}, {dm(d.date)}</span>
             {d.kind !== 'off' && <span className={'pill ' + KIND_PILL[d.kind]}>{KIND[d.kind]}</span>}
             {d.kind !== 'off' && <span className="time">{d.hours}</span>}
             {!s.done && done > 0 && d.kind !== 'off' && <span className="time">Đã làm {done}/{total}</span>}
@@ -187,16 +187,29 @@ export default function Plan() {
       <div className="tiles flat">
         <div className="tile"><span className="tile-h"><Icon name="checkCircle" size={15} />Buổi đã xong</span><strong>{stats.done}<small>/ {stats.work}</small></strong><small>buổi học trong lộ trình</small></div>
         <div className="tile"><span className="tile-h"><Icon name="note" size={15} />Đề đã làm</span><strong>{stats.testsDone}<small>/ {stats.tests}</small></strong><small>đề full test</small></div>
-        <div className="tile accent"><span className="tile-h"><Icon name="target" size={15} />Điểm cao nhất</span><strong>{stats.best || <small>chưa có</small>}</strong><small>mục tiêu 700</small></div>
+        <div className="tile"><span className="tile-h"><Icon name="target" size={15} />Điểm cao nhất</span><strong>{stats.best || <small>chưa có</small>}</strong><small>mục tiêu 700</small></div>
       </div>
-      <div className="cols-2">
-        <section className="card">
-          <div className="card-h"><h2>Điểm qua từng đề</h2><span className="right pill amber">Mục tiêu 700</span></div>
-          {!stats.points.length && <p className="sub" style={{ marginBottom: 6 }}>Nhập điểm Nghe và Đọc sau mỗi đề, đường điểm sẽ hiện ở đây.</p>}
-          <ScoreChart points={stats.points} />
+      <div className="plan-grid">
+        <section className="card week plan-week" aria-live="polite">
+          <div className="card-h week-head">
+            <div className="grow">
+              <h2>{weekName(w)}</h2>
+              <p className="sub">{dm(w.days[0].date)} – {dm(w.days[w.days.length - 1].date)}, {w.days[0].phase.toLowerCase()}, xong {doneInWeek}/{w.days.length} ngày</p>
+            </div>
+            {sel !== currentWeekIndex(today) && <button type="button" className="btn ghost sm" onClick={() => setSel(currentWeekIndex(today))}>Về tuần này</button>}
+            <span className="inline nav-btns">
+              <button type="button" className="iconbtn round" aria-label="Tuần trước" disabled={sel === 0} onClick={() => setSel(sel - 1)}><Icon name="back" size={16} /></button>
+              <button type="button" className="iconbtn round" aria-label="Tuần sau" disabled={sel === weeks.length - 1} onClick={() => setSel(sel + 1)}><Icon name="next" size={16} /></button>
+            </span>
+          </div>
+          <div className="days">
+            {w.days.map(d => (
+              <DayCard key={d.date} d={d} s={state[d.date] || {}} check={checkins[d.date]} cards={(activity[d.date] || []).length} today={today} open={openDay === d.date} onToggle={() => setOpenDay(o => (o === d.date ? null : d.date))} />
+            ))}
+          </div>
         </section>
-        <section className="card">
-          <div className="card-h"><h2>Phiếu {DAYS.length} ngày</h2><span className="right h-sub">bấm một ô để mở ngày đó</span></div>
+        <section className="card plan-sheet">
+          <div className="card-h"><h2>Phiếu {DAYS.length} ngày</h2><span className="right h-sub">bấm một ô để mở</span></div>
           <div className="omr-sheet">
             <span />
             {COLS.map(c => <span key={c} className="colh">{c}</span>)}
@@ -209,26 +222,13 @@ export default function Plan() {
             <span className="k-review"><i />Chủ nhật ôn tập</span><span><i className="ring-k miss" />Bỏ lỡ</span><span><i className="ring-k" />Chưa tới</span>
           </div>
         </section>
+        <section className="card plan-score">
+          <div className="card-h"><h2>Điểm qua từng đề</h2><span className="right pill amber">Mục tiêu 700</span></div>
+          {!stats.points.length && <p className="sub" style={{ marginBottom: 6 }}>Nhập điểm Nghe và Đọc sau mỗi đề, đường điểm sẽ hiện ở đây.</p>}
+          <ScoreChart points={stats.points} width={760} />
+        </section>
+        <Study4Sync />
       </div>
-      <section className="card week" aria-live="polite">
-        <div className="card-h week-head">
-          <div className="grow">
-            <h2>{weekName(w)}</h2>
-            <p className="sub">{dm(w.days[0].date)} – {dm(w.days[w.days.length - 1].date)}, {w.days[0].phase.toLowerCase()}, xong {doneInWeek}/{w.days.length} ngày</p>
-          </div>
-          {sel !== currentWeekIndex(today) && <button type="button" className="btn ghost sm" onClick={() => setSel(currentWeekIndex(today))}>Về tuần này</button>}
-          <span className="inline nav-btns">
-            <button type="button" className="iconbtn round" aria-label="Tuần trước" disabled={sel === 0} onClick={() => setSel(sel - 1)}><Icon name="back" size={16} /></button>
-            <button type="button" className="iconbtn round" aria-label="Tuần sau" disabled={sel === weeks.length - 1} onClick={() => setSel(sel + 1)}><Icon name="next" size={16} /></button>
-          </span>
-        </div>
-        <div className="days">
-          {w.days.map(d => (
-            <DayCard key={d.date} d={d} s={state[d.date] || {}} check={checkins[d.date]} cards={(activity[d.date] || []).length} today={today} open={openDay === d.date} onToggle={() => setOpenDay(o => (o === d.date ? null : d.date))} />
-          ))}
-        </div>
-      </section>
-      <Study4Sync />
     </div>
   );
 }

@@ -71,20 +71,38 @@ export default function Today() {
 
   return (
     <div className="page today">
-      <section className="card hero today-hero enter">
-        <div className="hero-tx">
-          <span className="eyebrow">{greet()}, {user.name} · {weekdayName(today)}, {dmy(today)}</span>
-          <h1>{title}</h1>
-          <div className="pills">{pills.map(([t, c]) => <span key={t} className={'pill ' + c}>{t}</span>)}</div>
+      <section className="today-hero enter">
+        <div className="hero-top">
+          <div className="hero-tx">
+            <span className="hero-greet">{greet()}, {user.name}. Hôm nay là {weekdayName(today)}, {dmy(today)}.</span>
+            <h1>{title}</h1>
+            <div className="pills">{pills.map(([t]) => <span key={t} className="pill">{t}</span>)}</div>
+          </div>
+          <div className={'ring hero-ring' + (check ? ' done' : '')} style={{ '--p': pct + '%' }} role="img" aria-label={check ? 'Đã xong hôm nay' : `Đã xong ${pct}% hôm nay`}>
+            <span>{check ? <Icon name="check" size={30} strokeWidth={2.5} /> : <b>{pct}<small>%</small></b>}</span>
+          </div>
         </div>
-        <div className={'ring hero-ring' + (check ? ' done' : '')} style={{ '--p': pct + '%' }} role="img" aria-label={check ? 'Đã xong hôm nay' : `Đã xong ${pct}% hôm nay`}>
-          <span>{check ? <Icon name="check" size={30} strokeWidth={2.5} /> : pct + '%'}</span>
-        </div>
+        <dl className="hero-stats">
+          <div>
+            <dt><Icon name="flame" size={15} />Chuỗi ngày học</dt>
+            <dd><b>{st}</b> ngày liên tiếp</dd>
+          </div>
+          {hasTasks ? (
+            <div>
+              <dt><Icon name="checkCircle" size={15} />Việc hôm nay</dt>
+              <dd><b>{done}/{total}</b> {done >= total ? 'đã làm hết' : `còn ${total - done} việc`}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt><Icon name="cards" size={15} />Thẻ đã ôn</dt>
+            <dd><b>{cards}/{REQUIRED_CARDS}</b> {cardsLeft ? `cần thêm ${cardsLeft}` : 'đã đủ'}</dd>
+          </div>
+        </dl>
       </section>
 
       {missed.length > 0 && (
-        <section className="note warn makeup-note" aria-label="Buổi chưa học">
-          <Icon name="calendar" size={20} />
+        <section className="makeup-note" aria-label="Buổi chưa học">
+          <span className="mk-ico"><Icon name="calendar" size={18} /></span>
           <div className="grow">
             <b>{missed.length === 1 ? `Còn buổi ${weekdayName(missed[0])} ${dm(missed[0])} chưa xong` : `Còn ${missed.length} buổi trong tuần qua chưa xong`}</b>
             <span>Bận thì học bù sau cũng được: làm các việc và bài kiểm tra của ngày đó, rồi bấm Hoàn thành học bù.</span>
@@ -94,26 +112,6 @@ export default function Today() {
           </span>
         </section>
       )}
-
-      <div className="tiles flat">
-        <div className="tile">
-          <span className="tile-h"><Icon name="flame" size={15} />Chuỗi ngày học</span>
-          <strong>{st}<small>ngày</small></strong>
-          <small>liên tiếp</small>
-        </div>
-        {hasTasks ? (
-          <div className="tile">
-            <span className="tile-h"><Icon name="checkCircle" size={15} />Việc hôm nay</span>
-            <strong>{done}<small>/ {total}</small></strong>
-            <small>{done >= total ? 'đã làm hết' : `còn ${total - done} việc`}</small>
-          </div>
-        ) : null}
-        <div className="tile">
-          <span className="tile-h"><Icon name="cards" size={15} />Thẻ đã ôn</span>
-          <strong>{cards}<small>/ {REQUIRED_CARDS}</small></strong>
-          <small>{cardsLeft ? `cần thêm ${cardsLeft}` : 'đã đủ'}</small>
-        </div>
-      </div>
 
       <div className="today-cols">
         <div className="stack">

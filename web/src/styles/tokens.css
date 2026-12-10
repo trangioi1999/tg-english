@@ -4,25 +4,25 @@
 
 :root {
   /* page background: a cool blue-grey gradient the glass sits on */
-  --bg-1: #dfe8f7;
-  --bg-2: #b9c7de;
+  --bg-1: #e2eaf7;
+  --bg-2: #c2d0e8;
 
   /* surfaces */
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-strong: rgba(255, 255, 255, 0.9);
-  --line: rgba(15, 30, 70, 0.08);
-  --line-strong: rgba(15, 30, 70, 0.14);
+  --glass: rgba(255, 255, 255, 0.88);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --line: rgba(15, 30, 70, 0.085);
+  --line-strong: rgba(15, 30, 70, 0.16);
   --surface: #fff;
-  --surface-sub: rgba(255, 255, 255, 0.75);
+  --surface-sub: #f6f8fc;
   --hover: rgba(255, 255, 255, 0.88);
-  --window: rgba(246, 248, 252, 0.82);
-  --side: rgba(255, 255, 255, 0.45);
-  --card-border: rgba(255, 255, 255, 0.8);
+  --window: rgba(238, 243, 250, 0.9);
+  --side: rgba(255, 255, 255, 0.62);
+  --card-border: rgba(16, 24, 40, 0.07);
 
   /* text */
   --ink: #101828;
-  --ink-2: #344054;
-  --muted: #667085;
+  --ink-2: #2e3a4d;
+  --muted: #5f6b7e;
 
   /* accent + status (each has a -soft tint for backgrounds) */
   --blue: #1f6bff;    --blue-2: #0b57e8;  --blue-soft: #e8f0ff;
@@ -43,7 +43,7 @@
   --track: rgba(15, 30, 70, 0.09);   /* empty part of bars, rings and meters */
 
   /* depth */
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.06);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 22px -6px rgba(16, 24, 40, 0.1);
   --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.05), 0 16px 40px rgba(16, 24, 40, 0.12);
   --shadow-pop: 0 24px 60px rgba(16, 24, 40, 0.22);
   --focus-ring: 0 0 0 4px rgba(31, 107, 255, 0.12);
@@ -80,9 +80,9 @@ html.dark {
   --bg-1: #0b0e15; --bg-2: #141925;
   --glass: rgba(32, 37, 49, 0.72); --glass-strong: rgba(40, 46, 60, 0.92);
   --line: rgba(255, 255, 255, 0.08); --line-strong: rgba(255, 255, 255, 0.15);
-  --surface: #1c202b; --surface-sub: rgba(255, 255, 255, 0.04); --hover: rgba(255, 255, 255, 0.06);
+  --surface: #1c202b; --surface-sub: rgba(255, 255, 255, 0.045); --hover: rgba(255, 255, 255, 0.06);
   --window: rgba(16, 19, 27, 0.94); --side: rgba(255, 255, 255, 0.03);
-  --card-border: rgba(255, 255, 255, 0.06);
+  --card-border: rgba(255, 255, 255, 0.07);
   --ink: #f2f4f7; --ink-2: #cdd3dd; --muted: #8b95a7;
   --blue: #3b82ff; --blue-2: #8db4ff; --blue-soft: rgba(59, 130, 255, 0.16);
   --green-soft: rgba(18, 183, 106, 0.16); --orange-soft: rgba(242, 100, 12, 0.16);

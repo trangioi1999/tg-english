@@ -10,7 +10,7 @@
 .cols-2 { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 980px) { .cols-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 .page-h .eyebrow { margin-bottom: 6px; }
 .page-h .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .sub { color: var(--muted); font-size: 13px; }
@@ -155,3 +155,19 @@ input.tick, .tick-s {
 .splash-logo { width: 52px; height: 52px; border-radius: 14px; font-size: 22px; }
 .splash .state-box { text-align: left; }
 .splash .sub.inline { gap: 10px; }
+
+/* ---------- polish pass ---------- */
+.tile-h { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.tile-h > svg { box-sizing: content-box; flex: none; padding: 6px; border-radius: 9px; background: var(--blue-soft); color: var(--blue-2); }
+.tile { background: var(--glass-strong); border-color: var(--card-border); box-shadow: var(--shadow-card); }
+.tile strong { font-size: 26px; letter-spacing: -0.5px; margin: 10px 0 2px; }
+.card .tile { background: var(--surface-sub); box-shadow: none; border-color: var(--line); }
+.page-h h1 { font-size: 28px; letter-spacing: -0.6px; }
+.card-h h2 { letter-spacing: -0.2px; }
+@media (max-width: 720px) {
+  .page-h h1 { font-size: 24px; }
+  .tile-h { gap: 8px; font-size: 12px; }
+  .tile-h > svg { padding: 5px; }
+  .tile strong { font-size: 22px; margin-top: 8px; }
+}
+.day-date { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }

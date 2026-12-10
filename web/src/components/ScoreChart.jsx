@@ -1,8 +1,8 @@
 import { dm } from '../lib/dates.js';
 
 /** Score line over full tests; the dashed amber line marks the 700 goal. */
-export default function ScoreChart({ points }) {
-  const W = 520, H = 170, L = 34, R = 14, T = 16, B = 24, lo = 300, hi = 990;
+export default function ScoreChart({ points, width = 520 }) {
+  const W = width, H = 170, L = 34, R = 14, T = 16, B = 24, lo = 300, hi = 990;
   const y = v => T + (H - T - B) * (1 - (Math.min(Math.max(v, lo), hi) - lo) / (hi - lo));
   const n = Math.max(points.length, 2), x = i => L + (i * (W - L - R)) / (n - 1);
   const line = points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ');

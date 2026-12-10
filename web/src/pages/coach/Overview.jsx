@@ -8,7 +8,7 @@ import { useToday } from '../../hooks/useToday.js';
 import { getCheckins, getPlanState, getActivity, getCardStatus } from '../../services/store.js';
 import { dayOf, DAYS, PLAN_START, PLAN_END, shortTest } from '../../lib/plan.js';
 import { streak, dayStatus, planStats, isWorkDay, dayProgress, REQUIRED_CARDS } from '../../lib/progress.js';
-import { todayISO, addDays, dmy, weekdayName, timeHM, dm } from '../../lib/dates.js';
+import { todayISO, addDays, weekdayName, timeHM, dm } from '../../lib/dates.js';
 import './coach.css';
 
 const monthKey = iso => +iso.slice(0, 4) * 12 + (+iso.slice(5, 7) - 1);
@@ -47,7 +47,7 @@ export default function Overview() {
   return (
     <div className="page coach">
       <div className="page-h">
-        <div><span className="eyebrow">{weekdayName(today)}, {dmy(today)}</span><h1>Tổng quan</h1><p>Người học đang đi tới đâu trong lộ trình TOEIC 700.</p></div>
+        <div><h1>Tổng quan</h1><p>Người học đang đi tới đâu trong lộ trình TOEIC 700.</p></div>
       </div>
       <div className="coach-top">
         <Link className={'card hero-status' + (check ? ' done' : '')} to={'/coach/day/' + today}>
