@@ -12,10 +12,8 @@ export default function Search() {
   const hits = useMemo(() => (data ? searchItems(data.all, q) : []), [data, q]);
   if (!data) return <VocabState error={error} />;
   return (
-    <>
-      <div className="wrap" style={{ paddingTop: 8 }}><SearchBar key={q} initial={q} /></div>
-      <StudyView key={q} title={`Kết quả cho “${q}”`} sub={hits.length >= 300 ? 'Hiện 300 kết quả đầu tiên' : `${hits.length} thẻ`} items={hits} pool={data.all}
-        back="/vocab" backLabel="Kho từ" initialMode="list" emptyText="Không tìm thấy từ nào khớp. Thử gõ ít chữ hơn hoặc gõ không dấu." />
-    </>
+    <StudyView key={q} title={`Kết quả cho “${q}”`} sub={hits.length >= 300 ? 'Hiện 300 kết quả đầu tiên' : `${hits.length} thẻ`} items={hits} pool={data.all}
+      back="/vocab" backLabel="Kho từ" initialMode="list" emptyText="Không tìm thấy từ nào khớp. Thử gõ ít chữ hơn hoặc gõ không dấu."
+      top={<SearchBar key={q} initial={q} className="only-m" />} />
   );
 }

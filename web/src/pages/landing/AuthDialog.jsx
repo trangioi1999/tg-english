@@ -34,24 +34,25 @@ function LoginForm() {
 
   return (
     <form className="auth-form" onSubmit={submit} noValidate>
-      <label className="field">Email
-        <input className="input" type="email" autoComplete="username" inputMode="email" value={email} data-autofocus=""
+      <div className="field">
+        <label htmlFor="auth-email">Email</label>
+        <input id="auth-email" className="input lg" type="email" autoComplete="username" inputMode="email" value={email} data-autofocus=""
           onChange={e => setEmail(e.target.value)} placeholder="ten@email.com" aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'auth-error' : undefined} />
-      </label>
+      </div>
       <div className="field">
         <span className="auth-pw-label">
           <label htmlFor="auth-pw">Mật khẩu</label>
-          <button type="button" className="auth-link" onClick={() => toast('Nhắn người quản lý để đặt lại mật khẩu.')}>Quên mật khẩu?</button>
+          <button type="button" className="link-btn auth-link" onClick={() => toast('Nhắn người quản lý để đặt lại mật khẩu.')}>Quên mật khẩu?</button>
         </span>
         <span className="pw">
-          <input id="auth-pw" className="input" type={show ? 'text' : 'password'} autoComplete="current-password" value={password}
+          <input id="auth-pw" className="input lg" type={show ? 'text' : 'password'} autoComplete="current-password" value={password}
             onChange={e => setPassword(e.target.value)} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'auth-error' : undefined} />
-          <button type="button" className="icon-btn bare" aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={show}
-            onClick={() => setShow(s => !s)}><Icon name={show ? 'eyeOff' : 'eye'} /></button>
+          <button type="button" className="ibtn" aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={show}
+            onClick={() => setShow(s => !s)}><Icon name={show ? 'eyeOff' : 'eye'} size={18} /></button>
         </span>
       </div>
       {error && <p className="form-error" id="auth-error" role="alert">{error}. Kiểm tra lại rồi thử lần nữa.</p>}
-      <button className="btn primary block" type="submit" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
+      <button className="btn block" type="submit" disabled={busy}>{busy ? <><Icon name="sync" size={16} className="spin" />Đang đăng nhập…</> : 'Đăng nhập'}</button>
     </form>
   );
 }
@@ -61,16 +62,16 @@ function SignupForm() {
   return (
     <div className="auth-form">
       {locked && (
-        <div className="auth-locked" role="status">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+        <div className="note warn auth-locked" role="status">
+          <Icon name="lock" size={18} />
           <span><b>Đăng ký chưa mở</b>Hiện app chỉ dành cho người được mời. Nếu bạn đã có tài khoản, hãy đăng nhập.</span>
         </div>
       )}
       <fieldset className="auth-fields" disabled={locked}>
-        <label className="field">Tên của bạn<input className="input" type="text" autoComplete="name" /></label>
-        <label className="field">Email<input className="input" type="email" autoComplete="email" inputMode="email" /></label>
-        <label className="field">Mật khẩu (ít nhất 8 ký tự)<input className="input" type="password" autoComplete="new-password" /></label>
-        <button className="btn primary block" type="button">Tạo tài khoản</button>
+        <label className="field">Tên của bạn<input className="input lg" type="text" autoComplete="name" /></label>
+        <label className="field">Email<input className="input lg" type="email" autoComplete="email" inputMode="email" /></label>
+        <label className="field">Mật khẩu (ít nhất 8 ký tự)<input className="input lg" type="password" autoComplete="new-password" /></label>
+        <button className="btn block" type="button">Tạo tài khoản</button>
       </fieldset>
       <Link className="auth-switch" to="/login" replace data-autofocus="">Đã có tài khoản? Đăng nhập</Link>
     </div>
@@ -124,15 +125,16 @@ export default function AuthDialog({ mode, opener }) {
       <div className="auth-box" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-describedby="auth-sub" ref={box}>
         <span className="auth-handle" aria-hidden="true" />
         <div className="auth-head">
-          <div>
+          <span className="logo auth-logo" aria-hidden="true">T</span>
+          <div className="grow">
             <h2 id="auth-title">{title}</h2>
             <p id="auth-sub">{sub}</p>
           </div>
-          <button type="button" className="icon-btn bare auth-close" aria-label="Đóng" onClick={close}><Icon name="close" /></button>
+          <button type="button" className="ibtn auth-close" aria-label="Đóng" onClick={close}><Icon name="close" size={18} /></button>
         </div>
-        <nav className="auth-tabs" aria-label="Đăng nhập hoặc đăng ký">
-          <Link to={'/login' + qs} replace aria-current={mode === 'login' ? 'page' : undefined}>Đăng nhập</Link>
-          <Link to={'/signup' + qs} replace aria-current={mode === 'signup' ? 'page' : undefined}>Đăng ký</Link>
+        <nav className="seg auth-tabs" aria-label="Đăng nhập hoặc đăng ký">
+          <Link to={'/login' + qs} replace className={mode === 'login' ? 'on' : ''} aria-current={mode === 'login' ? 'page' : undefined}>Đăng nhập</Link>
+          <Link to={'/signup' + qs} replace className={mode === 'signup' ? 'on' : ''} aria-current={mode === 'signup' ? 'page' : undefined}>Đăng ký</Link>
         </nav>
         {mode === 'login' ? <LoginForm /> : <SignupForm />}
       </div>

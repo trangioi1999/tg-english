@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../../components/Icon.jsx';
 import PlanTasks from '../../components/PlanTasks.jsx';
+import { KIND_PILL, STATUS_LABEL } from '../../components/kind.js';
 import { useToast } from '../../components/Toast.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
 import { useStore } from '../../hooks/useStore.js';
 import { useToday } from '../../hooks/useToday.js';
 import { getPlanState, getCheckins, getActivity, setPlanTask, completeDay, undoCheckin } from '../../services/store.js';
@@ -10,10 +13,11 @@ import { canComplete, streak, dayStatus, dayProgress, isWorkDay, canMakeUp, REQU
 import { todayISO, addDays, dm, dmy, weekdayName, daysBetween, timeHM } from '../../lib/dates.js';
 import './student.css';
 
-const KVAR = { test: 'var(--primary)', fixr: 'var(--guide)', fixl: 'var(--learn)', review: 'var(--known)', off: 'var(--soft)' };
 const SHORT = { 'Chủ nhật': 'CN', 'Thứ 2': 'T2', 'Thứ 3': 'T3', 'Thứ 4': 'T4', 'Thứ 5': 'T5', 'Thứ 6': 'T6', 'Thứ 7': 'T7' };
+const greet = () => { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; };
 
 export default function Today() {
+  const { user } = useAuth();
   const today = useToday();
   const plan = useStore(getPlanState);
   const checkins = useStore(getCheckins);
@@ -28,94 +32,143 @@ export default function Today() {
   const work = isWorkDay(day);
   const { done, total } = dayProgress(day, entry);
   const progress = check ? 1 : work ? done / total : Math.min(1, cards / REQUIRED_CARDS);
+  const pct = Math.round(progress * 100);
   const st = streak(checkins, today);
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   // Study days of the past week that were missed and can still be made up, newest first.
   const missed = last7.filter(d => canMakeUp(dayOf(d), checkins, today)).reverse();
+  const hasTasks = day && day.kind !== 'off';
 
-  let tag, title;
-  if (day) { tag = `${KIND[day.kind]}${day.kind !== 'off' ? ', khoảng ' + day.hours : ''}`; title = day.title; }
-  else if (today < PLAN_START) { tag = 'Trước lộ trình'; title = `Còn ${daysBetween(today, PLAN_START)} ngày nữa là bắt đầu lộ trình`; }
-  else { tag = 'Sau lộ trình'; title = today > PLAN_END ? 'Lộ trình đã xong. Ôn từ mỗi ngày để giữ phong độ.' : 'Ôn từ hôm nay'; }
+  let pills, title;
+  if (day) {
+    pills = [[KIND[day.kind], KIND_PILL[day.kind]]];
+    if (day.kind !== 'off') pills.push(['Khoảng ' + day.hours, 'grey']);
+    title = day.title;
+  } else if (today < PLAN_START) { pills = [['Trước lộ trình', 'grey']]; title = `Còn ${daysBetween(today, PLAN_START)} ngày nữa là bắt đầu lộ trình`; }
+  else { pills = [['Sau lộ trình', 'grey']]; title = today > PLAN_END ? 'Lộ trình đã xong. Ôn từ mỗi ngày để giữ phong độ.' : 'Ôn từ hôm nay'; }
 
   const finish = () => {
     const now = todayISO();
     if (now !== today) { window.dispatchEvent(new Event('focus')); toast('Đã sang ngày mới. Trang vừa được cập nhật, hãy kiểm tra lại rồi bấm Hoàn thành.'); return; }
     try { completeDay(now, { note }); setNote(''); toast('Đã hoàn thành hôm nay. Người kèm sẽ nhận được thông báo.'); }
-    catch (e) { toast(e.message); }
+    catch (e) { toast(e.message, { error: true }); }
   };
 
-  return (
-    <div className="wrap today-page">
-      <div className="today-head" style={{ '--k': day ? KVAR[day.kind] : 'var(--primary)' }}>
-        <span className="date">{weekdayName(today)}, {dmy(today)}</span>
-        <span className="tag kind-tag">{tag}</span>
-        <h1>{title}</h1>
+  const cardsLeft = Math.max(0, REQUIRED_CARDS - cards);
+  const cardsCard = (
+    <section className="card t-cards">
+      <div className="card-h">
+        <h2>Thẻ đã ôn hôm nay</h2>
+        <span className="right count">{cards}<span className="muted"> / {REQUIRED_CARDS}</span></span>
       </div>
+      <div className={'segs' + (cards >= REQUIRED_CARDS ? ' full' : '')} role="img" aria-label={`Đã ôn ${cards} trên ${REQUIRED_CARDS} thẻ`}>
+        {Array.from({ length: REQUIRED_CARDS }, (_, i) => <i key={i} className={i < cards ? 'on' : ''} />)}
+      </div>
+      <p className="sub">{cardsLeft ? `Còn ${cardsLeft} thẻ nữa là đủ ${REQUIRED_CARDS} thẻ của hôm nay.` : 'Đã đủ thẻ của hôm nay. Ôn thêm càng tốt.'}</p>
+      <Link className={'btn sm' + (cardsLeft ? '' : ' ghost')} to="/vocab"><Icon name="cards" size={16} />{cardsLeft ? `Ôn tiếp ${cardsLeft} thẻ` : 'Ôn thêm thẻ'}<Icon name="arrowR" size={15} className="go" /></Link>
+    </section>
+  );
+
+  return (
+    <div className="page today">
+      <section className="today-hero enter">
+        <div className="hero-top">
+          <div className="hero-tx">
+            <span className="hero-greet">{greet()}, {user.name}. Hôm nay là {weekdayName(today)}, {dmy(today)}.</span>
+            <h1>{title}</h1>
+            <div className="pills">{pills.map(([t]) => <span key={t} className="pill">{t}</span>)}</div>
+          </div>
+          <div className={'ring hero-ring' + (check ? ' done' : '')} style={{ '--p': pct + '%' }} role="img" aria-label={check ? 'Đã xong hôm nay' : `Đã xong ${pct}% hôm nay`}>
+            <span>{check ? <Icon name="check" size={30} strokeWidth={2.5} /> : <b>{pct}<small>%</small></b>}</span>
+          </div>
+        </div>
+        <dl className="hero-stats">
+          <div>
+            <dt><Icon name="flame" size={15} />Chuỗi ngày học</dt>
+            <dd><b>{st}</b> ngày liên tiếp</dd>
+          </div>
+          {hasTasks ? (
+            <div>
+              <dt><Icon name="checkCircle" size={15} />Việc hôm nay</dt>
+              <dd><b>{done}/{total}</b> {done >= total ? 'đã làm hết' : `còn ${total - done} việc`}</dd>
+            </div>
+          ) : null}
+          <div>
+            <dt><Icon name="cards" size={15} />Thẻ đã ôn</dt>
+            <dd><b>{cards}/{REQUIRED_CARDS}</b> {cardsLeft ? `cần thêm ${cardsLeft}` : 'đã đủ'}</dd>
+          </div>
+        </dl>
+      </section>
 
       {missed.length > 0 && (
-        <section className="sheet sheet-pad makeup-note" aria-label="Buổi chưa học">
-          <b>{missed.length === 1 ? `Còn buổi ${weekdayName(missed[0])} ${dm(missed[0])} chưa xong` : `Còn ${missed.length} buổi trong tuần qua chưa xong`}</b>
-          <span className="sub">Bận thì học bù sau cũng được: làm các việc và bài kiểm tra của ngày đó, rồi bấm Hoàn thành học bù.</span>
+        <section className="makeup-note" aria-label="Buổi chưa học">
+          <span className="mk-ico"><Icon name="calendar" size={18} /></span>
+          <div className="grow">
+            <b>{missed.length === 1 ? `Còn buổi ${weekdayName(missed[0])} ${dm(missed[0])} chưa xong` : `Còn ${missed.length} buổi trong tuần qua chưa xong`}</b>
+            <span>Bận thì học bù sau cũng được: làm các việc và bài kiểm tra của ngày đó, rồi bấm Hoàn thành học bù.</span>
+          </div>
           <span className="opts">
-            {missed.map(d => <Link key={d} className="btn sm" to={'/plan?day=' + d}>Học bù {weekdayName(d)} {dm(d)}</Link>)}
+            {missed.map(d => <Link key={d} className="btn ghost sm" to={'/plan?day=' + d}>Học bù {weekdayName(d)} {dm(d)}</Link>)}
           </span>
         </section>
       )}
 
-      <div className="today-grid">
-      <section className="streak tg-streak" aria-label={`Chuỗi ${st} ngày học liên tiếp`}>
-        <div className="n"><b className="num">{st}</b><span>ngày liên tiếp</span></div>
-        <div className="week7">
-          {last7.map(d => <span key={'l' + d} className={'l' + (d === today ? ' t' : '')}>{SHORT[weekdayName(d)]}</span>)}
-          {last7.map(d => { const s = dayStatus(d, { checkins, today }); return <span key={d} className={'c ' + s} title={`${weekdayName(d)} ${dmy(d)}`} />; })}
-        </div>
-      </section>
+      <div className="today-cols">
+        <div className="stack">
+          {hasTasks ? (
+            <section className="card t-tasks">
+              <div className="card-h"><h2>Việc hôm nay</h2><span className={'pill ' + (done >= total ? 'green' : 'grey')}>{done}/{total}</span></div>
+              <PlanTasks day={day} entry={entry} onToggle={(i, v) => { if (todayISO() === today) setPlanTask(today, i, v); else { window.dispatchEvent(new Event('focus')); toast('Đã sang ngày mới. Trang vừa được cập nhật.'); } }} readOnly={!!check} />
+            </section>
+          ) : cardsCard}
 
-      {day && day.kind !== 'off' && (
-        <section className="sheet tg-tasks" style={{ padding: '16px 16px 4px' }}>
-          <div className="section-head"><h2>Việc hôm nay</h2><span className="num" style={{ color: 'var(--soft)', fontWeight: 600 }}>{done}/{total}</span></div>
-          <PlanTasks day={day} entry={entry} onToggle={(i, v) => { if (todayISO() === today) setPlanTask(today, i, v); else { window.dispatchEvent(new Event('focus')); toast('Đã sang ngày mới. Trang vừa được cập nhật.'); } }} readOnly={!!check} />
-        </section>
-      )}
-
-      <section className="cards-today tg-cards">
-        <div className="section-head"><h2>Thẻ đã ôn hôm nay</h2><span className="num" style={{ fontWeight: 600 }}>{cards}<span style={{ color: 'var(--faint)' }}> / {REQUIRED_CARDS}</span></span></div>
-        <div className="segs" role="img" aria-label={`Đã ôn ${cards} trên ${REQUIRED_CARDS} thẻ`}>
-          {Array.from({ length: REQUIRED_CARDS }, (_, i) => <i key={i} className={i < cards ? 'on' : ''} />)}
+          <section className="card t-finish" aria-live="polite">
+            {check ? (
+              <div className="finish done">
+                <span className="seal" aria-hidden="true"><Icon name="check" size={22} strokeWidth={2.5} /></span>
+                <div className="grow stack tight">
+                  <div><b>Đã hoàn thành lúc {timeHM(check.at)}</b><p className="sub">Người kèm sẽ nhận được thông báo kèm ghi chú của bạn.</p></div>
+                  {check.note && <blockquote className="sent-note">“{check.note}”</blockquote>}
+                  <button type="button" className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={() => undoCheckin(today)}><Icon name="undo" size={15} />Hoàn tác</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="card-h"><h2>Hoàn thành hôm nay</h2></div>
+                <div className="field">
+                  <label htmlFor="today-note">Ghi chú cho người kèm</label>
+                  <textarea id="today-note" className="input" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="Hôm nay mình sai nhiều ở phần nào, có gì muốn hỏi người kèm…" />
+                </div>
+                <div className="finish">
+                  <button type="button" className="btn" disabled={!can.ok} onClick={finish}><Icon name="checkCircle" size={18} />Hoàn thành hôm nay</button>
+                  <span className={'finish-tx' + (can.ok ? ' ok' : '')}>{can.ok ? 'Đủ rồi. Bấm để báo người kèm là hôm nay bạn đã học xong.' : can.reason + '.'}</span>
+                </div>
+              </>
+            )}
+          </section>
         </div>
-        <Link className="btn" style={{ alignSelf: 'flex-start' }} to="/vocab">{cards < REQUIRED_CARDS ? `Ôn tiếp ${REQUIRED_CARDS - cards} thẻ` : 'Ôn thêm thẻ'}</Link>
-      </section>
 
-      <div className="tg-finish">
-      {!check && (
-        <label className="field" style={{ font: '600 17px var(--display)' }}>Ghi chú cho người kèm
-          <textarea className="input" rows={3} value={note} onChange={e => setNote(e.target.value)} placeholder="Hôm nay mình sai nhiều ở phần nào, có gì muốn hỏi người kèm…" />
-        </label>
-      )}
-
-      <section className="finish" aria-live="polite">
-        <div className="ring" style={{ '--p': Math.round(progress * 100) + '%' }}>
-          {check
-            ? <span className="sealed">Đã xong hôm nay</span>
-            : <button type="button" className={can.ok ? 'ready' : ''} disabled={!can.ok} onClick={finish}>Hoàn thành hôm nay</button>}
+        <div className="stack">
+          {hasTasks && cardsCard}
+          <section className="card t-week" aria-label={`Chuỗi ${st} ngày học liên tiếp`}>
+            <div className="card-h"><h2>7 ngày qua</h2><span className="right h-sub">{st} ngày liên tiếp</span></div>
+            <div className="week7">
+              {last7.map(d => {
+                const s = dayStatus(d, { checkins, today });
+                return (
+                  <div key={d} className={'wd' + (d === today ? ' t' : '')} title={`${weekdayName(d)} ${dmy(d)}: ${STATUS_LABEL[s]}`}>
+                    <span className="l">{SHORT[weekdayName(d)]}</span>
+                    <span className={'c ' + s}>{s === 'done' && <Icon name="check" size={14} strokeWidth={2.5} />}</span>
+                    <span className="d">{d.slice(8)}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="legend">
+              <span><i className="wk-lg done" />Đã học</span><span><i className="wk-lg missed" />Bỏ buổi</span><span><i className="wk-lg rest" />Ngày nghỉ</span>
+            </div>
+          </section>
         </div>
-        <div className="txt">
-          {check ? (
-            <>
-              <b>Đã hoàn thành lúc {timeHM(check.at)}</b>
-              <span>Người kèm sẽ nhận được thông báo kèm ghi chú của bạn.</span>
-              {check.note && <span className="sent-note">“{check.note}”</span>}
-              <button type="button" className="btn quiet" style={{ alignSelf: 'flex-start', marginTop: 4 }} onClick={() => undoCheckin(today)}>Hoàn tác</button>
-            </>
-          ) : can.ok ? (
-            <><b>Đủ rồi, tô ô này thôi</b><span>Bấm để báo người kèm là hôm nay bạn đã học xong.</span></>
-          ) : (
-            <><b>{can.reason}</b><span>Tô xong ô này, người kèm sẽ nhận được thông báo kèm ghi chú của bạn.</span></>
-          )}
-        </div>
-      </section>
-      </div>
       </div>
     </div>
   );

@@ -4,8 +4,9 @@ import { useToast } from '../../../components/Toast.jsx';
 import { useSpeech } from '../../../hooks/useSpeech.js';
 import { setCardStatus } from '../../../services/store.js';
 import { enVi, ipaOf } from '../../../lib/vocab.js';
-import { frontOf, backOf, lg, ST_LABEL, ST_CLS } from './shared.js';
+import { frontOf, backOf, lg, ST_LABEL, ST_CLS, ST_PILL } from './shared.js';
 import Example from '../Example.jsx';
+import EmptyBox from './EmptyBox.jsx';
 
 function Face({ side, it, prefs, st, say, sayBoth }) {
   const f = frontOf(it, prefs), b = backOf(it, prefs), ipa = ipaOf(it);
@@ -15,8 +16,8 @@ function Face({ side, it, prefs, st, say, sayBoth }) {
   return (
     <div className={'face ' + side} aria-hidden={side === 'back' ? undefined : undefined}>
       <div className="face-top">
-        <span className={'status-tag ' + ST_CLS[st]}><i className={'dot ' + ST_CLS[st]} />{ST_LABEL[st]}</span>
-        <span className="lang">{s.lang === 'en' ? 'EN' : 'VI'}</span>
+        <span className={'pill ' + ST_PILL[st]}><i className={'sw-dot ' + ST_CLS[st]} />{ST_LABEL[st]}</span>
+        <span className="tagc lang">{s.lang === 'en' ? 'EN' : 'VI'}</span>
       </div>
       <div className="fc">
         <div className={(s.lang === 'en' ? 'word' : 'mean') + lg(s.t)}>{s.t || '—'}</div>
@@ -25,11 +26,11 @@ function Face({ side, it, prefs, st, say, sayBoth }) {
         {side === 'back' && <Example it={it} onSay={t => say(t, 'en')} />}
         <div className="say">
           {side === 'front'
-            ? <button className="sbtn" type="button" data-say onClick={stop(() => say(s.t, s.lang))}><Icon name="speaker" size={16} />{s.lang === 'en' ? 'Nghe' : 'Đọc'}</button>
+            ? <button className="link-btn say-btn" type="button" data-say onClick={stop(() => say(s.t, s.lang))}><Icon name="speaker" size={15} />{s.lang === 'en' ? 'Nghe' : 'Đọc'}</button>
             : <>
-              <button className="sbtn" type="button" data-say onClick={stop(() => say(en, 'en'))}><Icon name="speaker" size={16} />Tiếng Anh</button>
-              <button className="sbtn" type="button" data-say onClick={stop(() => say(vi, 'vi'))}><Icon name="speaker" size={16} />Tiếng Việt</button>
-              <button className="sbtn" type="button" data-say onClick={stop(() => sayBoth(it))}><Icon name="speaker" size={16} />Cả hai</button>
+              <button className="link-btn say-btn" type="button" data-say onClick={stop(() => say(en, 'en'))}><Icon name="speaker" size={15} />Tiếng Anh</button>
+              <button className="link-btn say-btn" type="button" data-say onClick={stop(() => say(vi, 'vi'))}><Icon name="speaker" size={15} />Tiếng Việt</button>
+              <button className="link-btn say-btn" type="button" data-say onClick={stop(() => sayBoth(it))}><Icon name="speaker" size={15} />Cả hai</button>
             </>}
         </div>
       </div>
@@ -77,7 +78,7 @@ export default function Cards({ items, prefs, status, pos, setPos, empty }) {
     return () => document.removeEventListener('keydown', onKey);
   });
 
-  if (!n) return <p className="empty">{empty}</p>;
+  if (!n) return <EmptyBox text={empty} />;
   const st = status[it.key] || 0;
 
   const onDown = e => { if (e.target.closest('[data-say]')) return; drag.current = { on: true, moved: false, sx: e.clientX, sy: e.clientY, dx: 0 }; };
@@ -91,7 +92,7 @@ export default function Cards({ items, prefs, status, pos, setPos, empty }) {
 
   return (
     <>
-      <div className="progress-row"><div className="bar"><i style={{ width: ((p + 1) / n) * 100 + '%' }} /></div><span>{p + 1} / {n}</span></div>
+      <div className="progress-row"><div className="meter grow"><i style={{ width: ((p + 1) / n) * 100 + '%' }} /></div><span className="num">{p + 1} / {n}</span></div>
       <div className="stage">
         <div ref={ref} className={'flip' + (flip ? ' on' : '')} role="button" tabIndex={0} aria-label={flip ? 'Lật về mặt trước' : 'Lật thẻ'}
           onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current.on = false; ref.current.style.translate = ''; }}
@@ -100,13 +101,13 @@ export default function Cards({ items, prefs, status, pos, setPos, empty }) {
           <Face side="back" it={it} prefs={prefs} st={st} say={say} sayBoth={sayBoth} />
         </div>
       </div>
-      <p className="sub" style={{ textAlign: 'center' }}>Bạn nhớ từ này đến đâu?</p>
+      <p className="sub ask">Bạn nhớ từ này đến đâu?</p>
       <div className="marks">
-        <button className="icon-btn" type="button" aria-label="Thẻ trước" disabled={!p} onClick={() => go(-1)}><Icon name="back" /></button>
-        <button className="mark n" type="button" aria-pressed={st === 0} onClick={() => mark(0)}><i className="ring" />Chưa học</button>
-        <button className="mark l" type="button" aria-pressed={st === 1} onClick={() => mark(1)}><i className="dot l" />Đang học</button>
-        <button className="mark k" type="button" aria-pressed={st === 2} onClick={() => mark(2)}><i className="dot k" />Đã thuộc</button>
-        <button className="icon-btn" type="button" aria-label="Thẻ sau" disabled={p >= n - 1} onClick={() => go(1)}><Icon name="next" /></button>
+        <button className="iconbtn round" type="button" aria-label="Thẻ trước" disabled={!p} onClick={() => go(-1)}><Icon name="back" size={18} /></button>
+        <button className="mark n" type="button" aria-pressed={st === 0} onClick={() => mark(0)}><i className="sw-dot" />Chưa học</button>
+        <button className="mark l" type="button" aria-pressed={st === 1} onClick={() => mark(1)}><i className="sw-dot l" />Đang học</button>
+        <button className="mark k" type="button" aria-pressed={st === 2} onClick={() => mark(2)}><i className="sw-dot k" />Đã thuộc</button>
+        <button className="iconbtn round" type="button" aria-label="Thẻ sau" disabled={p >= n - 1} onClick={() => go(1)}><Icon name="next" size={18} /></button>
       </div>
       <p className="keys"><kbd>Space</kbd> lật thẻ, <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ, <kbd>0</kbd> <kbd>1</kbd> <kbd>2</kbd> chưa học, đang học, đã thuộc, <kbd>S</kbd> nghe</p>
     </>

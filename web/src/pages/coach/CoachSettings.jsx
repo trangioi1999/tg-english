@@ -2,27 +2,22 @@ import NotifyCard from '../../components/NotifyCard.jsx';
 import { ThemePicker } from '../../components/ThemeControls.jsx';
 import { useStore } from '../../hooks/useStore.js';
 import { getSettings, setSettings } from '../../services/store.js';
-import { Switch, AccountCard } from '../student/Settings.jsx';
+import { SwitchRow, AccountCard } from '../student/Settings.jsx';
 import '../student/student.css';
 
 export default function CoachSettings() {
   const s = useStore(() => getSettings('coach'));
   return (
-    <div className="wrap settings-page">
-      <h1>Cài đặt</h1>
-      <section className="sheet">
-        <div className="set-row">
-          <span className="tx"><b>Báo khi người học hoàn thành</b><span>Kèm ghi chú người học gửi</span></span>
-          <Switch label="Báo khi người học hoàn thành" checked={s.notifyDone} onChange={v => setSettings('coach', { notifyDone: v })} />
-        </div>
-        <div className="set-row">
-          <span className="tx"><b>Báo lúc 23:00 nếu hôm nay chưa học</b><span>Chỉ báo vào ngày có bài trong lộ trình</span></span>
-          <Switch label="Báo lúc 23:00 nếu hôm nay chưa học" checked={s.notifyMissed} onChange={v => setSettings('coach', { notifyMissed: v })} />
-        </div>
-      </section>
-      <ThemePicker />
-      <NotifyCard />
+    <div className="page narrow settings">
+      <div className="page-h"><div><h1>Cài đặt</h1><p>Khi nào báo tin về người học, và giao diện trên thiết bị này.</p></div></div>
       <AccountCard />
+      <section className="card">
+        <div className="card-h"><h2>Báo tin</h2></div>
+        <SwitchRow title="Báo khi người học hoàn thành" hint="Kèm ghi chú người học gửi" checked={s.notifyDone} onChange={v => setSettings('coach', { notifyDone: v })} />
+        <SwitchRow title="Báo lúc 23:00 nếu hôm nay chưa học" hint="Chỉ báo vào ngày có bài trong lộ trình" checked={s.notifyMissed} onChange={v => setSettings('coach', { notifyMissed: v })} />
+      </section>
+      <section className="card"><ThemePicker /></section>
+      <NotifyCard />
     </div>
   );
 }

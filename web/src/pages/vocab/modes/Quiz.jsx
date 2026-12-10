@@ -5,6 +5,7 @@ import { setCardStatus } from '../../../services/store.js';
 import { ipaOf, shuffle } from '../../../lib/vocab.js';
 import { frontOf, backOf, lg } from './shared.js';
 import Finish from './Finish.jsx';
+import EmptyBox, { QTop } from './EmptyBox.jsx';
 
 const newSession = items => ({ o: shuffle([...items]), i: 0, g: 0, r: 0, right: [] });
 
@@ -24,7 +25,7 @@ export default function Quiz({ items, pool, prefs, status, empty, onFinish, rend
   useEffect(() => { if (it && prefs.auto) { const f = frontOf(it, prefs); say(f.t, f.lang); } }, [S.i]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (picked !== null && nextRef.current) nextRef.current.focus(); }, [picked]);
 
-  if (!S.o.length) return <p className="empty">{empty}</p>;
+  if (!S.o.length) return <EmptyBox text={empty} />;
   if (S.i >= S.o.length) {
     const again = () => { setS(newSession(items)); setPicked(null); };
     return renderFinish ? renderFinish(S, again) : <Finish S={S} again={again} />;
@@ -38,21 +39,21 @@ export default function Quiz({ items, pool, prefs, status, empty, onFinish, rend
     if (!ok && (status[it.key] || 0) !== 1) setCardStatus(it.key, 1);
   };
   return (
-    <div className="sheet qcard">
-      <div className="qtop"><span>Câu {S.i + 1} / {S.o.length}</span><span><span className="g">Đúng {S.g}</span>, <span className="r">sai {S.r}</span></span></div>
+    <div className="card qcard">
+      <QTop S={S} />
       <div className="qprompt">
         <div className={(f.lang === 'en' ? 'word' : 'mean') + lg(f.t)}>{f.t}</div>
         {f.lang === 'en' && ipa && <div className="ipa">{ipa}</div>}
-        <button className="sbtn" type="button" onClick={() => say(f.t, f.lang)}><Icon name="speaker" size={16} />Nghe</button>
+        <button className="link-btn say-btn" type="button" onClick={() => say(f.t, f.lang)}><Icon name="speaker" size={15} />Nghe</button>
       </div>
       <div className="answers">
         {opts.map((o, j) => {
           const cls = picked === null ? '' : o === ans ? ' right' : j === picked ? ' wrong' : '';
-          return <button key={j} className={'ans' + cls} type="button" disabled={picked !== null} onClick={() => choose(j)}><span className="k">{'ABCD'[j]}</span><span>{o}</span></button>;
+          return <button key={j} className={'ans' + cls} type="button" disabled={picked !== null} onClick={() => choose(j)}><span className="k">{cls === ' right' ? <Icon name="check" size={14} strokeWidth={2.5} /> : cls === ' wrong' ? <Icon name="x" size={14} strokeWidth={2.5} /> : 'ABCD'[j]}</span><span>{o}</span></button>;
         })}
       </div>
       {picked !== null && (
-        <div className="qact"><button ref={nextRef} className="btn primary" type="button" onClick={() => { const n = { ...S, i: S.i + 1 }; setS(n); setPicked(null); if (n.i >= n.o.length && onFinish) onFinish(n); }}>Câu tiếp</button></div>
+        <div className="qact"><button ref={nextRef} className="btn sm" type="button" onClick={() => { const n = { ...S, i: S.i + 1 }; setS(n); setPicked(null); if (n.i >= n.o.length && onFinish) onFinish(n); }}>Câu tiếp<Icon name="arrowR" size={15} className="go" /></button></div>
       )}
     </div>
   );

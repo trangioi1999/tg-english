@@ -4,3 +4,4 @@ export const backOf = (it, prefs) => { const [en, vi] = enVi(it); return prefs.f
 export const lg = t => (String(t || '').length > 70 ? ' long' : '');
 export const ST_LABEL = ['Chưa học', 'Đang học', 'Đã thuộc'];
 export const ST_CLS = ['', 'l', 'k'];
+export const ST_PILL = ['grey', 'amber', 'green'];
